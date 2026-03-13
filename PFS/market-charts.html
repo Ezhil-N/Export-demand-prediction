@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Charts - PFS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="static/css/market-charts.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Market Charts</h1>
+            <p class="text-center text-muted">Real-time market analysis and trading insights</p>
+        </div>
+
+        <!-- Market Overview Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="market-card">
+                    <div class="market-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="market-info">
+                        <h3 class="market-value">$2,847.32</h3>
+                        <p class="market-label">Portfolio Value</p>
+                        <span class="market-change positive">+2.4%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="market-card">
+                    <div class="market-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="market-info">
+                        <h3 class="market-value">$1,234.56</h3>
+                        <p class="market-label">Today's P&L</p>
+                        <span class="market-change positive">+5.2%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="market-card">
+                    <div class="market-icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="market-info">
+                        <h3 class="market-value">847</h3>
+                        <p class="market-label">Active Trades</p>
+                        <span class="market-change negative">-1.8%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="market-card">
+                    <div class="market-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div class="market-info">
+                        <h3 class="market-value">12</h3>
+                        <p class="market-label">Markets</p>
+                        <span class="market-change positive">+0.5%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chart Section -->
+        <div class="chart-section">
+            <div class="chart-header">
+                <div class="chart-controls">
+                    <h2 class="chart-title">Market Performance</h2>
+                    <div class="time-filters">
+                        <button class="time-btn active">1D</button>
+                        <button class="time-btn">1W</button>
+                        <button class="time-btn">1M</button>
+                        <button class="time-btn">3M</button>
+                        <button class="time-btn">1Y</button>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="mainChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Secondary Charts Grid -->
+        <div class="row mt-4">
+            <div class="col-lg-6">
+                <div class="mini-chart-card">
+                    <h4 class="mini-chart-title">Volume Analysis</h4>
+                    <div class="mini-chart-container">
+                        <canvas id="volumeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="mini-chart-card">
+                    <h4 class="mini-chart-title">Price Distribution</h4>
+                    <div class="mini-chart-container">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Data Table -->
+        <div class="market-table-section">
+            <h3 class="section-title">Top Performers</h3>
+            <div class="table-responsive">
+                <table class="table market-table">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Price</th>
+                            <th>Change</th>
+                            <th>Volume</th>
+                            <th>Market Cap</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>AAPL</strong></td>
+                            <td>$175.43</td>
+                            <td><span class="change positive">+2.34%</span></td>
+                            <td>45.2M</td>
+                            <td>$2.8T</td>
+                        </tr>
+                        <tr>
+                            <td><strong>GOOGL</strong></td>
+                            <td>$142.56</td>
+                            <td><span class="change positive">+1.87%</span></td>
+                            <td>28.7M</td>
+                            <td>$1.8T</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MSFT</strong></td>
+                            <td>$378.91</td>
+                            <td><span class="change negative">-0.45%</span></td>
+                            <td>32.1M</td>
+                            <td>$2.9T</td>
+                        </tr>
+                        <tr>
+                            <td><strong>TSLA</strong></td>
+                            <td>$248.73</td>
+                            <td><span class="change positive">+4.12%</span></td>
+                            <td>67.8M</td>
+                            <td>$789B</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="static/js/market-charts.js"></script>
+</body>
+</html>

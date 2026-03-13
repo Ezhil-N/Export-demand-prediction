@@ -1,0 +1,153 @@
+
+@startuml PFS_Class_Diagram
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam classBackgroundColor #F8FAFC
+skinparam classBorderColor #3B82F6
+
+title PFS Export Prediction System - Class Diagram
+
+package "Flask Application" {
+    class FlaskApp {
+        +app: Flask
+        +config: Config
+        +mongo: MongoWrapper
+        +login_manager: LoginManager
+        --
+        +run()
+        +initialize_models()
+        +create_upload_folder()
+    }
+}
+
+package "Models" {
+    class DemandPredictor {
+        -model: RandomForestRegressor
+        -label_encoders: dict
+        -scaler: StandardScaler
+        -feature_columns: list
+        -is_trained: bool
+        --
+        +train(data: DataFrame): dict
+        +predict(product: str, country: str): dict
+        +predict_trend(product: str, country: str, months: int): list
+        +save_model(filepath: str): void
+        +load_model(filepath: str): bool
+        -prepare_features(df: DataFrame): tuple
+        -generate_fallback_trend(months: int): list
+    }
+
+    class DeliveryTimePredictor {
+        -model: RandomForestRegressor
+        -label_encoders: dict
+        -scaler: StandardScaler
+        -feature_columns: list
+        -country_distances: dict
+        -is_trained: bool
+        --
+        +train(data: DataFrame): dict
+        +predict(product: str, country: str, quantity: int): dict
+        +predict_seasonal_trends(product: str, country: str): list
+        +get_country_rankings(product: str): list
+        +save_model(filepath: str): void
+        +load_model(filepath: str): bool
+        -prepare_features(df: DataFrame): tuple
+        -get_season(month: int): int
+    }
+}
+
+package "Authentication" {
+    class User {
+        +id: str
+        +username: str
+        +email: str
+        +role: str
+        +company: str
+        --
+        +get_id(): str
+        +is_authenticated(): bool
+        +is_active(): bool
+        +is_anonymous(): bool
+    }
+
+    class LoginManager {
+        +login_view: str
+        +login_message: str
+        --
+        +init_app(app: Flask): void
+        +user_loader(callback): void
+    }
+}
+
+package "Database" {
+    class MongoWrapper {
+        +client: MongoClient
+        +db: Database
+        --
+        +users: Collection
+        +exports: Collection
+        +predictions: Collection
+    }
+
+    class ExportData {
+        +user_id: ObjectId
+        +product: str
+        +country: str
+        +quantity: int
+        +date: datetime
+        +delivery_days: int
+        +upload_date: datetime
+        +filename: str
+    }
+
+    class PredictionData {
+        +user_id: ObjectId
+        +product: str
+        +country: str
+        +quantity: int
+        +predicted_demand: int
+        +predicted_delivery_days: int
+        +confidence: float
+        +urgency_level: str
+        +prediction_date: datetime
+    }
+}
+
+package "Configuration" {
+    class Config {
+        +SECRET_KEY: str
+        +MONGO_URI: str
+        +UPLOAD_FOLDER: str
+        +MAX_CONTENT_LENGTH: int
+        --
+        +debug_config(): void
+    }
+}
+
+package "Chart Generation" {
+    class ChartGenerator {
+        --
+        +generate_demand_forecast_trend(): str
+        +generate_market_intelligence_graph(): str
+        +generate_ml_analytics_dashboard(): str
+    }
+}
+
+' Relationships
+FlaskApp --> Config
+FlaskApp --> MongoWrapper
+FlaskApp --> DemandPredictor
+FlaskApp --> DeliveryTimePredictor
+FlaskApp --> LoginManager
+FlaskApp --> ChartGenerator
+
+MongoWrapper --> ExportData
+MongoWrapper --> PredictionData
+MongoWrapper --> User
+
+LoginManager --> User
+
+DemandPredictor --> ExportData
+DeliveryTimePredictor --> ExportData
+
+@enduml

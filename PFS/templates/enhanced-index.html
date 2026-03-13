@@ -1,0 +1,422 @@
+{% extends "enhanced-base.html" %}
+
+{% block title %}AI Export Prediction System - Smart Trade Intelligence{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6" data-aos="fade-right">
+                <h1 class="hero-title">
+                    Transform Your Export Business with 
+                    <span class="text-gradient">AI Intelligence</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Predict product demand and delivery times with cutting-edge machine learning. 
+                    Make data-driven decisions that boost your export success by up to 40%.
+                </p>
+                
+                {% if not current_user.is_authenticated %}
+                <div class="hero-cta">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-3 shadow-lg">
+                        <i class="fas fa-rocket me-2"></i>
+                        Start Free Trial
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        Sign In
+                    </a>
+                </div>
+                
+                <div class="mt-4">
+                    <div class="d-flex align-items-center text-white-50">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <small>No credit card required • 14-day free trial • Cancel anytime</small>
+                    </div>
+                </div>
+                {% else %}
+                <div class="hero-cta">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg shadow-lg">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        Go to Dashboard
+                    </a>
+                    <a href="{{ url_for('predictions') }}" class="btn btn-outline-primary btn-lg ms-3">
+                        <i class="fas fa-brain me-2"></i>
+                        Make Predictions
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-lg-6" data-aos="fade-left" data-aos-delay="200">
+                <div class="position-relative">
+                    <!-- Floating Cards Animation -->
+                    <div class="card glass shadow-strong float" style="position: absolute; top: 20px; right: 20px; width: 200px; z-index: 3;">
+                        <div class="card-body text-center p-3">
+                            <i class="fas fa-chart-line fa-2x text-success mb-2"></i>
+                            <h6 class="text-success mb-1">+127%</h6>
+                            <small class="text-muted">Export Growth</small>
+                        </div>
+                    </div>
+                    
+                    <div class="card glass shadow-strong float" style="position: absolute; top: 120px; left: 20px; width: 180px; z-index: 2; animation-delay: -2s;">
+                        <div class="card-body text-center p-3">
+                            <i class="fas fa-shipping-fast fa-2x text-info mb-2"></i>
+                            <h6 class="text-info mb-1">15 Days</h6>
+                            <small class="text-muted">Avg. Delivery</small>
+                        </div>
+                    </div>
+                    
+                    <div class="card glass shadow-strong float" style="position: absolute; bottom: 20px; right: 50px; width: 190px; z-index: 1; animation-delay: -4s;">
+                        <div class="card-body text-center p-3">
+                            <i class="fas fa-globe fa-2x text-warning mb-2"></i>
+                            <h6 class="text-warning mb-1">45 Countries</h6>
+                            <small class="text-muted">Global Reach</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Main Dashboard Preview -->
+                    <div class="card glass shadow-strong" style="margin: 60px 20px;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="mb-0">Export Dashboard</h6>
+                                <span class="badge bg-success">Live</span>
+                            </div>
+                            <canvas id="previewChart" width="300" height="150"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center mb-5" data-aos="fade-up">
+                <h2 class="display-5 fw-bold text-gradient mb-3">
+                    Powerful Features for Smart Exporters
+                </h2>
+                <p class="lead text-muted">
+                    Everything you need to make intelligent export decisions
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="card h-100 border-0 shadow-soft">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-gradient-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
+                            <i class="fas fa-brain fa-2x"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">AI-Powered Predictions</h5>
+                        <p class="card-text text-muted">
+                            Advanced machine learning algorithms analyze your historical data to predict product demand with 95% accuracy.
+                        </p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check text-success me-2"></i>Demand forecasting</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Market trend analysis</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Risk assessment</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="card h-100 border-0 shadow-soft">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-gradient-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
+                            <i class="fas fa-shipping-fast fa-2x"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Delivery Time Optimization</h5>
+                        <p class="card-text text-muted">
+                            Get precise delivery time estimates based on route analysis, seasonal patterns, and logistics data.
+                        </p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check text-success me-2"></i>Route optimization</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Seasonal adjustments</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Real-time tracking</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="card h-100 border-0 shadow-soft">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-gradient-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
+                            <i class="fas fa-chart-bar fa-2x"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Visual Analytics</h5>
+                        <p class="card-text text-muted">
+                            Interactive dashboards with beautiful charts and graphs to visualize your export performance.
+                        </p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check text-success me-2"></i>Interactive charts</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Custom reports</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Export insights</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="card h-100 border-0 shadow-soft">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-gradient-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
+                            <i class="fas fa-cloud-upload-alt fa-2x"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Easy Data Import</h5>
+                        <p class="card-text text-muted">
+                            Simple CSV upload with automatic data validation and processing for historical export data.
+                        </p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check text-success me-2"></i>CSV file support</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Data validation</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Bulk processing</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
+                <div class="card h-100 border-0 shadow-soft">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-gradient-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
+                            <i class="fas fa-shield-alt fa-2x"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Secure & Reliable</h5>
+                        <p class="card-text text-muted">
+                            Enterprise-grade security with encrypted data storage and reliable cloud infrastructure.
+                        </p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check text-success me-2"></i>Data encryption</li>
+                            <li><i class="fas fa-check text-success me-2"></i>99.9% uptime</li>
+                            <li><i class="fas fa-check text-success me-2"></i>GDPR compliant</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
+                <div class="card h-100 border-0 shadow-soft">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon bg-gradient-dark text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px;">
+                            <i class="fas fa-cogs fa-2x"></i>
+                        </div>
+                        <h5 class="card-title fw-bold">Admin Controls</h5>
+                        <p class="card-text text-muted">
+                            Comprehensive admin panel for system management, user oversight, and performance monitoring.
+                        </p>
+                        <ul class="list-unstyled text-start">
+                            <li><i class="fas fa-check text-success me-2"></i>User management</li>
+                            <li><i class="fas fa-check text-success me-2"></i>System monitoring</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Analytics dashboard</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center mb-5" data-aos="fade-up">
+                <h2 class="display-5 fw-bold text-gradient mb-3">
+                    How It Works
+                </h2>
+                <p class="lead text-muted">
+                    Get started in just 4 simple steps
+                </p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="text-center">
+                    <div class="step-number bg-gradient-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px; font-size: 2rem; font-weight: bold;">
+                        1
+                    </div>
+                    <h5 class="fw-bold mb-3">Upload Your Data</h5>
+                    <p class="text-muted">
+                        Upload your historical export CSV files (2010-2025) with product, country, quantity, and delivery data.
+                    </p>
+                    <div class="mt-3">
+                        <i class="fas fa-file-csv fa-3x text-primary opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="text-center">
+                    <div class="step-number bg-gradient-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px; font-size: 2rem; font-weight: bold;">
+                        2
+                    </div>
+                    <h5 class="fw-bold mb-3">AI Analysis</h5>
+                    <p class="text-muted">
+                        Our advanced machine learning models analyze patterns, trends, and correlations in your export data.
+                    </p>
+                    <div class="mt-3">
+                        <i class="fas fa-robot fa-3x text-success opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="text-center">
+                    <div class="step-number bg-gradient-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px; font-size: 2rem; font-weight: bold;">
+                        3
+                    </div>
+                    <h5 class="fw-bold mb-3">Get Predictions</h5>
+                    <p class="text-muted">
+                        Receive accurate demand forecasts and delivery time estimates for your target markets.
+                    </p>
+                    <div class="mt-3">
+                        <i class="fas fa-crystal-ball fa-3x text-info opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="text-center">
+                    <div class="step-number bg-gradient-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px; font-size: 2rem; font-weight: bold;">
+                        4
+                    </div>
+                    <h5 class="fw-bold mb-3">Optimize & Grow</h5>
+                    <p class="text-muted">
+                        Use actionable insights to optimize your export strategy and maximize your business growth.
+                    </p>
+                    <div class="mt-3">
+                        <i class="fas fa-chart-line fa-3x text-warning opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="card stat-card text-center border-0 shadow-soft">
+                    <div class="card-body p-4">
+                        <i class="fas fa-users fa-3x mb-3 opacity-75"></i>
+                        <div class="stat-number">10K+</div>
+                        <div class="stat-label">Active Users</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="card stat-card success text-center border-0 shadow-soft">
+                    <div class="card-body p-4">
+                        <i class="fas fa-globe fa-3x mb-3 opacity-75"></i>
+                        <div class="stat-number">150+</div>
+                        <div class="stat-label">Countries Served</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="card stat-card info text-center border-0 shadow-soft">
+                    <div class="card-body p-4">
+                        <i class="fas fa-chart-bar fa-3x mb-3 opacity-75"></i>
+                        <div class="stat-number">95%</div>
+                        <div class="stat-label">Prediction Accuracy</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="card stat-card warning text-center border-0 shadow-soft">
+                    <div class="card-body p-4">
+                        <i class="fas fa-clock fa-3x mb-3 opacity-75"></i>
+                        <div class="stat-number">40%</div>
+                        <div class="stat-label">Time Saved</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+{% if not current_user.is_authenticated %}
+<section class="py-5 bg-gradient-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8" data-aos="fade-right">
+                <h2 class="display-6 fw-bold mb-3">
+                    Ready to Transform Your Export Business?
+                </h2>
+                <p class="lead mb-0">
+                    Join thousands of exporters who are already using AI to make smarter decisions and grow their business.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end" data-aos="fade-left">
+                <a href="{{ url_for('register') }}" class="btn btn-light btn-lg shadow-lg">
+                    <i class="fas fa-rocket me-2"></i>
+                    Start Your Free Trial
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Preview Chart
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('previewChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Export Volume',
+                        data: [12, 19, 3, 5, 2, 3],
+                        borderColor: 'rgb(99, 102, 241)',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: false
+                        },
+                        y: {
+                            display: false
+                        }
+                    },
+                    elements: {
+                        point: {
+                            radius: 0
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

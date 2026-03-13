@@ -1,0 +1,391 @@
+{% extends "clean-enhanced-base.html" %}
+
+{% block title %}Dashboard - AI Export Prediction System{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="margin-top: 100px;">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-gradient mb-2">
+                        Welcome back, {{ current_user.username }}!
+                    </h1>
+                    <p class="text-muted lead">
+                        Here's your export intelligence dashboard
+                    </p>
+                </div>
+                <div>
+                    <span class="badge bg-success fs-6 p-2">
+                        <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i>
+                        System Online
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Statistics -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-soft h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="feature-icon bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-brain fa-2x text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold text-primary mb-1">{{ total_predictions or 0 }}</h3>
+                            <p class="text-muted mb-0">Total Predictions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-soft h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="feature-icon bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-upload fa-2x text-success"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold text-success mb-1">{{ total_uploads or 0 }}</h3>
+                            <p class="text-muted mb-0">Data Uploads</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-soft h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="feature-icon bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-percentage fa-2x text-info"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold text-info mb-1">95%</h3>
+                            <p class="text-muted mb-0">Accuracy Rate</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-0 shadow-soft h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="feature-icon bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px;">
+                            <i class="fas fa-globe fa-2x text-warning"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold text-warning mb-1">{{ countries_covered or 150 }}</h3>
+                            <p class="text-muted mb-0">Countries Covered</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-soft">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-rocket text-primary me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <a href="{{ url_for('predictions') }}" class="btn btn-primary w-100 p-3 text-start">
+                                <i class="fas fa-brain fa-2x mb-2"></i>
+                                <div class="fw-bold">Make Prediction</div>
+                                <small class="text-white-50">Get AI-powered forecasts</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{{ url_for('upload_data') }}" class="btn btn-success w-100 p-3 text-start">
+                                <i class="fas fa-upload fa-2x mb-2"></i>
+                                <div class="fw-bold">Upload Data</div>
+                                <small class="text-white-50">Import your export data</small>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-info w-100 p-3 text-start" onclick="generateReport()">
+                                <i class="fas fa-chart-bar fa-2x mb-2"></i>
+                                <div class="fw-bold">View Analytics</div>
+                                <small class="text-white-50">Detailed insights</small>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-soft">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <h6 class="fw-bold mb-0">
+                        <i class="fas fa-lightbulb text-warning me-2"></i>
+                        Pro Tips
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info border-0 bg-info bg-opacity-10 mb-3">
+                        <div class="d-flex">
+                            <i class="fas fa-info-circle text-info me-3 mt-1"></i>
+                            <div>
+                                <h6 class="text-info fw-bold mb-1">Better Predictions</h6>
+                                <p class="mb-0 small">
+                                    Upload more historical data to improve AI accuracy.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-success border-0 bg-success bg-opacity-10">
+                        <div class="d-flex">
+                            <i class="fas fa-check-circle text-success me-3 mt-1"></i>
+                            <div>
+                                <h6 class="text-success fw-bold mb-1">Market Trends</h6>
+                                <p class="mb-0 small">
+                                    Check weekly market insights for better timing.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-soft">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-history text-primary me-2"></i>
+                            Recent Predictions
+                        </h5>
+                        <a href="{{ url_for('predictions') }}" class="btn btn-outline-primary btn-sm">
+                            View All
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    {% if recent_predictions %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Country</th>
+                                        <th>Predicted Demand</th>
+                                        <th>Delivery Days</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for prediction in recent_predictions %}
+                                    <tr>
+                                        <td>
+                                            <i class="fas fa-box text-primary me-2"></i>
+                                            {{ prediction.product }}
+                                        </td>
+                                        <td>
+                                            <i class="fas fa-flag text-success me-2"></i>
+                                            {{ prediction.country }}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ prediction.predicted_demand }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-warning">{{ prediction.predicted_delivery_days }} days</span>
+                                        </td>
+                                        <td class="text-muted">{{ prediction.created_at.strftime('%Y-%m-%d') }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-brain fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No predictions yet</h5>
+                            <p class="text-muted mb-4">Start by making your first AI prediction</p>
+                            <a href="{{ url_for('predictions') }}" class="btn btn-primary">
+                                <i class="fas fa-brain me-2"></i>
+                                Make Prediction
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-soft">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <h6 class="fw-bold mb-0">
+                        <i class="fas fa-chart-line text-success me-2"></i>
+                        Demand Trends
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <canvas id="demandChart" width="400" height="300"></canvas>
+                    <div class="text-center mt-3">
+                        <button class="btn btn-outline-success btn-sm" onclick="showDetailedAnalytics()">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            View Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function generateReport() {
+    alert('Analytics report feature coming soon! This will provide detailed insights into your export patterns and predictions.');
+}
+
+function showDetailedAnalytics() {
+    alert('Detailed analytics feature coming soon! This will show comprehensive breakdowns of your export data.');
+}
+
+// Initialize demand chart
+function initializeDemandChart() {
+    const canvas = document.getElementById('demandChart');
+    if (!canvas) {
+        console.error('Canvas element not found');
+        return;
+    }
+    
+    fetch('/get_demand_data')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            const ctx = canvas.getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Demand Forecast',
+                        data: data.values,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#10b981',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            ticks: {
+                                color: '#6b7280'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#6b7280'
+                            }
+                        }
+                    },
+                    elements: {
+                        point: {
+                            hoverRadius: 8
+                        }
+                    }
+                }
+            });
+        })
+        .catch(error => {
+            console.error('Error fetching demand data:', error);
+            // Show error message in chart area
+            const chartContainer = canvas.parentElement;
+            chartContainer.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="fas fa-exclamation-triangle text-warning fa-2x mb-2"></i>
+                    <p class="text-muted mb-0">Unable to load chart data</p>
+                    <small class="text-muted">Please check browser console for details</small>
+                </div>
+            `;
+        });
+}
+
+// Add some interactive elements
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize the demand chart
+    initializeDemandChart();
+    
+    // Animate statistics on page load
+    const statNumbers = document.querySelectorAll('.fw-bold.text-primary, .fw-bold.text-success, .fw-bold.text-info, .fw-bold.text-warning');
+    
+    statNumbers.forEach(stat => {
+        const finalValue = parseInt(stat.textContent.replace(/[^\d]/g, ''));
+        if (finalValue && finalValue > 0) {
+            let currentValue = 0;
+            const increment = finalValue / 50;
+            const timer = setInterval(() => {
+                currentValue += increment;
+                if (currentValue >= finalValue) {
+                    currentValue = finalValue;
+                    clearInterval(timer);
+                }
+                stat.textContent = Math.floor(currentValue) + (stat.textContent.includes('%') ? '%' : '');
+            }, 30);
+        }
+    });
+    
+    // Add hover effects to cards
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,522 @@
+{% extends "base.html" %}
+
+{% block title %}Predictions - AI Export Prediction System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5><i class="fas fa-brain"></i> Make Prediction</h5>
+            </div>
+            <div class="card-body">
+                <form id="predictionForm">
+                    <div class="mb-3">
+                        <label for="product" class="form-label">Product</label>
+                        <input type="text" class="form-control" id="product" name="product" 
+                               placeholder="e.g., Electronics, Textiles" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="country" class="form-label">Target Country</label>
+                        <select class="form-control" id="country" name="country" required>
+                            <option value="">Select Country</option>
+                            <option value="USA">United States</option>
+                            <option value="UK">United Kingdom</option>
+                            <option value="Germany">Germany</option>
+                            <option value="France">France</option>
+                            <option value="Canada">Canada</option>
+                            <option value="Australia">Australia</option>
+                            <option value="Japan">Japan</option>
+                            <option value="China">China</option>
+                            <option value="India">India</option>
+                            <option value="Brazil">Brazil</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="quantity" class="form-label">Planned Quantity (Optional)</label>
+                        <input type="number" class="form-control" id="quantity" name="quantity" 
+                               placeholder="e.g., 500">
+                        <div class="form-text">Leave empty for general demand prediction</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100" id="predictBtn">
+                        <i class="fas fa-brain"></i> Generate Prediction
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Historical Predictions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6><i class="fas fa-history"></i> Recent Predictions</h6>
+            </div>
+            <div class="card-body">
+                <div id="recentPredictions">
+                    <div class="text-center text-muted">
+                        <i class="fas fa-clock fa-2x mb-2"></i>
+                        <p>Make your first prediction to see history here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <!-- Prediction Results -->
+        <div id="predictionResults" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-chart-bar"></i> Prediction Results</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-info text-white">
+                                <div class="card-body text-center">
+                                    <h6>Predicted Demand</h6>
+                                    <h2 id="demandResult">-</h2>
+                                    <p class="mb-0">Units</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body text-center">
+                                    <h6>Estimated Delivery Time</h6>
+                                    <h2 id="deliveryResult">-</h2>
+                                    <p class="mb-0">Days</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h6>Prediction Details</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <tr>
+                                    <td><strong>Product:</strong></td>
+                                    <td id="resultProduct">-</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Target Country:</strong></td>
+                                    <td id="resultCountry">-</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Prediction Date:</strong></td>
+                                    <td id="resultDate">-</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Confidence Level:</strong></td>
+                                    <td>
+                                        <div class="progress">
+                                            <div class="progress-bar" id="confidenceBar" role="progressbar" 
+                                                 style="width: 85%">85%</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button class="btn btn-outline-primary" onclick="savePrediction()">
+                            <i class="fas fa-save"></i> Save Prediction
+                        </button>
+                        <button class="btn btn-outline-info" onclick="exportPrediction()">
+                            <i class="fas fa-download"></i> Export to CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Visualization Chart -->
+        <div id="predictionChart" style="display: none;">
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6><i class="fas fa-chart-line"></i> Demand Trend Forecast</h6>
+                </div>
+                <div class="card-body">
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="forecastChart" style="display: block;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Market Intelligence Report Charts -->
+        <div id="marketIntelligence" style="display: none;">
+            <div class="card mt-4">
+                <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #3b82f6, #8b5cf6);">
+                    <h5 class="text-white mb-0"><i class="fas fa-chart-pie"></i> Market Intelligence Report</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Market Share Analysis -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="fas fa-pie-chart text-primary"></i> Market Share Analysis</h6>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="marketShareChart" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Regional Performance -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="fas fa-globe text-success"></i> Regional Performance</h6>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="regionalChart" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Seasonal Trends -->
+                        <div class="col-md-12 mb-4">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="fas fa-calendar-alt text-warning"></i> Seasonal Demand Patterns</h6>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="seasonalChart" height="150"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+
+                    </div>
+                    
+                    <!-- Market Insights Summary -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-lightbulb text-warning"></i> Key Market Insights</h6>
+                                    <div id="marketInsights" class="row">
+                                        <div class="col-md-3 text-center">
+                                            <div class="p-3">
+                                                <i class="fas fa-arrow-up fa-2x text-success mb-2"></i>
+                                                <h5 class="text-success">+15.2%</h5>
+                                                <small>Market Growth</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 text-center">
+                                            <div class="p-3">
+                                                <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                                                <h5 class="text-warning">4.2/5</h5>
+                                                <small>Market Rating</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 text-center">
+                                            <div class="p-3">
+                                                <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                                                <h5 class="text-info">Q2 2024</h5>
+                                                <small>Peak Season</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 text-center">
+                                            <div class="p-3">
+                                                <i class="fas fa-trophy fa-2x text-primary mb-2"></i>
+                                                <h5 class="text-primary">#2</h5>
+                                                <small>Market Position</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Default Welcome Message -->
+        <div id="welcomeMessage" class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-brain fa-4x text-muted mb-4"></i>
+                <h4 class="text-muted">AI Prediction Engine Ready</h4>
+                <p class="text-muted">
+                    Enter your product and target country to get demand predictions and delivery estimates.
+                    Our machine learning models analyze historical patterns to provide accurate forecasts.
+                </p>
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <i class="fas fa-chart-line fa-2x text-primary mb-2"></i>
+                        <h6>Demand Forecasting</h6>
+                        <small class="text-muted">Predict product demand in target markets</small>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-shipping-fast fa-2x text-success mb-2"></i>
+                        <h6>Delivery Estimation</h6>
+                        <small class="text-muted">Estimate shipment delivery times</small>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fas fa-lightbulb fa-2x text-warning mb-2"></i>
+                        <h6>Smart Insights</h6>
+                        <small class="text-muted">Get actionable business insights</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const btn = document.getElementById('predictBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+    btn.disabled = true;
+    
+    const formData = new FormData(this);
+    const data = {
+        product: formData.get('product'),
+        country: formData.get('country'),
+        quantity: formData.get('quantity') || null
+    };
+    
+    try {
+        const response = await fetch('/api/predict', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            // Show results
+            document.getElementById('welcomeMessage').style.display = 'none';
+            document.getElementById('predictionResults').style.display = 'block';
+            document.getElementById('predictionChart').style.display = 'block';
+            
+            // Update result displays
+            document.getElementById('demandResult').textContent = result.predicted_demand.toLocaleString();
+            document.getElementById('deliveryResult').textContent = result.predicted_delivery_days;
+            document.getElementById('resultProduct').textContent = data.product;
+            document.getElementById('resultCountry').textContent = data.country;
+            document.getElementById('resultDate').textContent = new Date().toLocaleDateString();
+            
+            // Create forecast chart
+            createForecastChart(result.predicted_demand);
+            
+            // Show market intelligence charts
+            document.getElementById('marketIntelligence').style.display = 'block';
+            
+            // Test if Chart.js is available
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js is not loaded');
+                alert('Chart.js library is not loaded. Please refresh the page.');
+                return;
+            }
+            
+            createMarketIntelligenceCharts(data, result);
+            
+            // Add to recent predictions
+            addToRecentPredictions(data, result);
+            
+        } else {
+            alert('Error: ' + result.error);
+        }
+        
+    } catch (error) {
+        alert('Error making prediction: ' + error.message);
+    } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    }
+});
+
+function createForecastChart(baseDemand) {
+    // Generate forecast data (in production, this would come from your ML model)
+    const months = ['Current', 'Month +1', 'Month +2', 'Month +3', 'Month +4', 'Month +5'];
+    const forecastData = [
+        baseDemand,
+        Math.round(baseDemand * 1.1),
+        Math.round(baseDemand * 1.05),
+        Math.round(baseDemand * 1.15),
+        Math.round(baseDemand * 1.08),
+        Math.round(baseDemand * 1.12)
+    ];
+    
+    const canvas = document.getElementById('forecastChart');
+    if (!canvas) {
+        console.error('Forecast chart canvas not found');
+        return;
+    }
+    
+    try {
+        const ctx = canvas.getContext('2d');
+        
+        // Destroy existing chart if it exists
+        if (window.forecastChart) {
+            window.forecastChart.destroy();
+        }
+        
+        window.forecastChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Predicted Demand',
+                    data: forecastData,
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Demand (Units)'
+                        }
+                    }
+                }
+            }
+        });
+        console.log('Forecast chart created successfully');
+    } catch (error) {
+        console.error('Error creating forecast chart:', error);
+    }
+}
+
+function addToRecentPredictions(data, result) {
+    const container = document.getElementById('recentPredictions');
+    
+    // Create new prediction entry
+    const predictionHtml = `
+        <div class="border-bottom pb-2 mb-2">
+            <small class="text-muted">${new Date().toLocaleDateString()}</small>
+            <div><strong>${data.product}</strong> → ${data.country}</div>
+            <div class="small">
+                Demand: ${result.predicted_demand.toLocaleString()} | 
+                Delivery: ${result.predicted_delivery_days} days
+            </div>
+        </div>
+    `;
+    
+    // If this is the first prediction, clear the empty message
+    if (container.querySelector('.fa-clock')) {
+        container.innerHTML = '';
+    }
+    
+    // Add new prediction at the top
+    container.insertAdjacentHTML('afterbegin', predictionHtml);
+    
+    // Keep only the last 5 predictions
+    const predictions = container.children;
+    while (predictions.length > 5) {
+        predictions[predictions.length - 1].remove();
+    }
+}
+
+function savePrediction() {
+    // This would typically save to database
+    alert('Prediction saved to your history!');
+}
+
+function createMarketIntelligenceCharts(data, result) {
+    console.log('Creating Market Intelligence Charts...');
+    
+    setTimeout(() => {
+        // Simple Market Share Chart
+        const ctx1 = document.getElementById('marketShareChart');
+        if (ctx1) {
+            new Chart(ctx1, {
+                type: 'pie',
+                data: {
+                    labels: ['Your Product', 'Competitor A', 'Competitor B', 'Others'],
+                    datasets: [{
+                        data: [25, 30, 20, 25],
+                        backgroundColor: ['#3b82f6', '#ef4444', '#f59e0b', '#6b7280']
+                    }]
+                }
+            });
+        }
+        
+        // Simple Regional Chart
+        const ctx2 = document.getElementById('regionalChart');
+        if (ctx2) {
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['North America', 'Europe', 'Asia', 'Others'],
+                    datasets: [{
+                        label: 'Performance %',
+                        data: [85, 72, 68, 45],
+                        backgroundColor: '#3b82f6'
+                    }]
+                }
+            });
+        }
+        
+        // Simple Seasonal Chart
+        const ctx3 = document.getElementById('seasonalChart');
+        if (ctx3) {
+            new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Demand Trend',
+                        data: [65, 70, 80, 85, 90, 95],
+                        borderColor: '#3b82f6',
+                        fill: false
+                    }]
+                }
+            });
+        }
+        
+        console.log('Charts created');
+    }, 1000);
+}
+
+function exportPrediction() {
+    const product = document.getElementById('resultProduct').textContent;
+    const country = document.getElementById('resultCountry').textContent;
+    const demand = document.getElementById('demandResult').textContent;
+    const delivery = document.getElementById('deliveryResult').textContent;
+    const date = document.getElementById('resultDate').textContent;
+    
+    const csvContent = `Product,Country,Predicted_Demand,Delivery_Days,Prediction_Date\n${product},${country},${demand},${delivery},${date}`;
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `prediction_${product}_${country}_${date}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+</script>
+{% endblock %}

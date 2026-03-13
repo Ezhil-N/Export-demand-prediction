@@ -1,0 +1,939 @@
+/* Upload Data Page - Light Professional Theme */
+
+body {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+/* Layout Containers */
+.upload-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Header Section */
+.upload-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 1.5rem;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.upload-header h1 {
+    color: #1e293b;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.upload-header p {
+    color: #64748b;
+    font-size: 1.1rem;
+}
+
+/* Upload Zone */
+.upload-zone {
+    border: 3px dashed #3b82f6;
+    border-radius: 1.5rem;
+    padding: 3rem;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.9);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.upload-zone:hover {
+    border-color: #2563eb;
+    background: rgba(59, 130, 246, 0.05);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(59, 130, 246, 0.15);
+}
+
+.upload-zone.dragover {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.05);
+    box-shadow: 0 12px 40px rgba(16, 185, 129, 0.2);
+}
+
+/* Upload Zone Text */
+.upload-icon {
+    font-size: 3rem;
+    color: #3b82f6;
+    margin-bottom: 1rem;
+    filter: drop-shadow(0 4px 8px rgba(59, 130, 246, 0.3));
+}
+
+.upload-text {
+    color: #1e293b;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.upload-subtext {
+    color: #64748b;
+    font-size: 0.95rem;
+}
+
+/* Cards */
+.card {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 1.5rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    margin-bottom: 2rem;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
+}
+
+.card-header {
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    color: #1e293b;
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding: 1.5rem;
+    border: none;
+    font-weight: 600;
+}
+
+.card-body {
+    padding: 2rem;
+    color: #334155;
+}
+
+/* Buttons */
+.btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border: none;
+    border-radius: 1rem;
+    padding: 0.875rem 2.5rem;
+    font-weight: 600;
+    color: white;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(59, 130, 246, 0.4);
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+}
+
+/* Form Controls */
+.form-control {
+    border: 2px solid #e2e8f0;
+    border-radius: 1rem;
+    padding: 0.875rem 1.25rem;
+    background: rgba(255, 255, 255, 0.9);
+    color: #1e293b;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+    background: #ffffff;
+    transform: translateY(-1px);
+}
+
+/* Alerts */
+.alert {
+    border: none;
+    border-radius: 1rem;
+    padding: 1.25rem 1.75rem;
+    backdrop-filter: blur(10px);
+}
+
+.alert-info {
+    background: rgba(59, 130, 246, 0.1);
+    color: #1e40af;
+    border-left: 4px solid #3b82f6;
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.1);
+}
+
+/* Tables */
+.table {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(10px);
+}
+
+.table thead th {
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    color: #1e293b;
+    font-weight: 600;
+    border: none;
+    padding: 1.25rem;
+}
+
+.table tbody td {
+    color: #334155;
+    padding: 1.25rem;
+    border-color: #e2e8f0;
+}
+
+.table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.05);
+}
+
+/* Lists */
+.requirements-list {
+    list-style: none;
+    padding: 0;
+}
+
+.requirements-list li {
+    color: #334155;
+    padding: 0.75rem 0;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.requirements-list li:hover {
+    color: #1e293b;
+    transform: translateX(4px);
+}
+
+.requirements-list li i {
+    color: #10b981;
+    margin-right: 0.75rem;
+    width: 1rem;
+    filter: drop-shadow(0 2px 4px rgba(16, 185, 129, 0.3));
+}
+
+/* Utility Text Colors */
+.text-muted {
+    color: #64748b !important;
+}
+
+.text-primary {
+    color: #3b82f6 !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: #1e293b !important;
+    font-weight: 600;
+}
+
+p {
+    color: #475569;
+}
+
+/* Special Sections Styling */
+.export-trends, .quick-actions, .smart-tips {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 2rem;
+    padding: 2.5rem;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(226, 232, 240, 0.6);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.export-trends::before, .quick-actions::before, .smart-tips::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4);
+    border-radius: 2rem 2rem 0 0;
+}
+
+.export-trends:hover, .quick-actions:hover, .smart-tips:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+}
+
+.section-title {
+    color: #1e293b;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.trend-item, .action-item, .tip-item {
+    padding: 1rem;
+    border-radius: 0.75rem;
+    margin-bottom: 1rem;
+    background: rgba(248, 250, 252, 0.8);
+    border-left: 4px solid #3b82f6;
+    transition: all 0.3s ease;
+}
+
+.trend-item:hover, .action-item:hover, .tip-item:hover {
+    background: rgba(59, 130, 246, 0.05);
+    transform: translateX(4px);
+}
+
+/* Text Colors for Light Theme */
+.text-muted, .text-secondary, .small, small {
+    color: #64748b !important;
+}
+
+.form-text, .help-text {
+    color: #64748b !important;
+}
+
+.dropdown-item, .dropdown-item-text {
+    color: #334155 !important;
+}
+
+.list-unstyled li, .requirements-list li {
+    color: #334155 !important;
+}
+
+.feature-item, .feature-item h6, .feature-item small {
+    color: #334155 !important;
+}
+
+.lead, .fw-bold, .fw-medium {
+    color: #1e293b !important;
+}
+
+.alert, .alert * {
+    color: #1e40af !important;
+}
+
+.table, .table *, .table td, .table th {
+    color: #334155 !important;
+}
+
+.card-body, .card-body * {
+    color: #334155 !important;
+}
+
+.upload-subtext, .upload-text {
+    color: #1e293b !important;
+}
+
+/* Dashboard specific text visibility fixes */
+.dashboard-title {
+    color: #1e293b !important;
+    font-weight: 800 !important;
+}
+
+.dashboard-subtitle {
+    color: #64748b !important;
+}
+
+.stat-number {
+    color: #1e293b !important;
+    font-weight: 800 !important;
+}
+
+.stat-label {
+    color: #64748b !important;
+    font-weight: 600 !important;
+}
+
+.card-title {
+    color: #1e293b !important;
+    font-weight: 700 !important;
+}
+
+.activity-text {
+    color: #334155 !important;
+    font-weight: 500 !important;
+}
+
+.progress-label {
+    color: #334155 !important;
+    font-weight: 600 !important;
+}
+
+.progress-label span {
+    color: #334155 !important;
+}
+
+/* Ensure all text elements are visible */
+.modern-dashboard * {
+    color: inherit;
+}
+
+.header-card * {
+    color: #1e293b;
+}
+
+.stat-card * {
+    color: #1e293b;
+}
+
+.chart-card *, .activity-card *, .market-card *, .actions-card * {
+    color: #1e293b;
+}
+
+/* Override any conflicting rules */
+span, div, p, li, a {
+    color: #334155;
+}
+
+/* Specific overrides for dashboard elements */
+.dashboard-container span,
+.dashboard-container div,
+.dashboard-container p,
+.dashboard-container li {
+    color: #334155 !important;
+}
+
+.dashboard-container h1,
+.dashboard-container h2,
+.dashboard-container h3,
+.dashboard-container h4,
+.dashboard-container h5,
+.dashboard-container h6 {
+    color: #1e293b !important;
+}
+
+/* Dashboard Styling - Light Theme */
+.dashboard {
+    background: #f9fafb;
+    min-height: 100vh;
+    padding: 2rem;
+}
+
+.dashboard-header {
+    background: #ffffff;
+    border-radius: 1rem;
+    padding: 2.5rem;
+    margin-bottom: 3rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e5e7eb;
+}
+
+.dashboard-title {
+    font-size: 3rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+
+
+/* Comprehensive Dashboard Text Visibility Fixes */
+.modern-dashboard {
+    color: #1e293b;
+}
+
+.modern-dashboard .header-card,
+.modern-dashboard .stat-card,
+.modern-dashboard .chart-card,
+.modern-dashboard .activity-card,
+.modern-dashboard .market-card,
+.modern-dashboard .actions-card {
+    color: #1e293b;
+}
+
+/* Ensure all text in dashboard cards is visible */
+.header-card .dashboard-title {
+    background: linear-gradient(135deg, #667eea, #764ba2) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+}
+
+.header-card .dashboard-subtitle {
+    color: #64748b !important;
+}
+
+/* Statistics cards text */
+.stat-card .stat-number {
+    color: #1e293b !important;
+}
+
+.stat-card .stat-label {
+    color: #64748b !important;
+}
+
+/* Activity items text */
+.activity-item .activity-text {
+    color: #334155 !important;
+}
+
+.activity-item .text-muted {
+    color: #64748b !important;
+}
+
+/* Progress labels */
+.progress-label {
+    color: #334155 !important;
+}
+
+/* Button text */
+.action-btn {
+    color: white !important;
+}
+
+/* Chart and card titles */
+.card-title {
+    color: #1e293b !important;
+}
+
+/* Remove problematic global overrides */
+body {
+    color: #1e293b;
+}
+
+/* Ensure Bootstrap components have proper text color */
+.btn {
+    color: inherit;
+}
+
+.card {
+    color: #1e293b;
+}
+
+/* Fix any remaining text visibility issues */
+.dashboard-container .text-muted {
+    color: #64748b !important;
+}
+
+.dashboard-container small {
+    color: #64748b !important;
+}
+
+/* Ensure all dashboard text is readable */
+.modern-dashboard * {
+    text-shadow: none;
+}
+
+.modern-dashboard .card * {
+    color: #1e293b;
+}
+
+.modern-dashboard .card .text-muted,
+.modern-dashboard .card small {
+    color: #64748b !important;
+}
+
+/* Recent Data Uploads Section Styling - Light Theme */
+.recent-uploads-card {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #1e293b !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+}
+
+.recent-uploads-card .card-header {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+}
+
+.recent-uploads-card .card-header h5,
+.recent-uploads-card .card-header i {
+    color: white !important;
+}
+
+.recent-uploads-card .btn-outline-success {
+    border-color: white !important;
+    color: white !important;
+}
+
+.recent-uploads-card .btn-outline-success:hover {
+    background: white !important;
+    color: #667eea !important;
+}
+
+.recent-uploads-card .table {
+    background: rgba(255, 255, 255, 0.95) !important;
+}
+
+.recent-uploads-card .table-light th {
+    background: rgba(102, 126, 234, 0.1) !important;
+    color: #667eea !important;
+}
+
+.recent-uploads-card .table tbody tr:hover {
+    background: rgba(102, 126, 234, 0.1) !important;
+}
+
+.recent-uploads-card .avatar-sm {
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+.recent-uploads-card .avatar-sm i {
+    color: white !important;
+}
+
+.recent-uploads-card .badge.bg-light {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+}
+
+.recent-uploads-card .badge.bg-success {
+    background: rgba(16, 185, 129, 0.8) !important;
+}
+
+.recent-uploads-card .text-center {
+    color: white !important;
+}
+
+.recent-uploads-card .text-center h5,
+.recent-uploads-card .text-center p {
+    color: white !important;
+}
+
+.recent-uploads-card .text-center .fa-4x {
+    color: rgba(255, 255, 255, 0.5) !important;
+}
+/* Quick Actions Section Text Visibility Fixes */
+.quick-actions-card {
+    color: #1e293b !important;
+}
+
+.quick-actions-card .card-header {
+    color: #1e293b !important;
+}
+
+.quick-actions-card .card-header h5,
+.quick-actions-card .card-header i {
+    color: #1e293b !important;
+}
+
+.quick-actions-card .card-body {
+    color: #1e293b !important;
+}
+
+.quick-actions-card .btn {
+    color: white !important;
+}
+
+.quick-actions-card .btn .fw-medium {
+    color: white !important;
+}
+
+.quick-actions-card .btn small {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.quick-actions-card .text-start {
+    color: white !important;
+}
+
+.quick-actions-card .text-start div {
+    color: white !important;
+}
+
+.quick-actions-card .text-start small {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Smart Tips Section Text Visibility Fixes */
+.smart-tips-card {
+    color: #1e293b !important;
+}
+
+.smart-tips-card .card-header {
+    color: #1e293b !important;
+}
+
+.smart-tips-card .card-header h6,
+.smart-tips-card .card-header i {
+    color: #1e293b !important;
+}
+
+.smart-tips-card .card-body {
+    color: #1e293b !important;
+}
+
+.smart-tips-card .alert {
+    color: inherit !important;
+}
+
+.smart-tips-card .alert h6 {
+    color: inherit !important;
+}
+
+.smart-tips-card .alert p {
+    color: inherit !important;
+}
+
+.smart-tips-card .alert i {
+    color: inherit !important;
+}
+/* Additional Dashboard Features Styling */
+.system-status-card, .performance-card, .analytics-card, .notifications-card {
+    color: #1e293b !important;
+}
+
+.system-status-card .card-header,
+.performance-card .card-header,
+.analytics-card .card-header,
+.notifications-card .card-header {
+    color: #1e293b !important;
+}
+
+.system-status-card .card-header h5,
+.performance-card .card-header h5,
+.analytics-card .card-header h5,
+.notifications-card .card-header h5 {
+    color: #1e293b !important;
+}
+
+.status-item, .metric-item, .analytics-item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+}
+
+.status-item:last-child, .metric-item:last-child, .analytics-item:last-child {
+    border-bottom: none;
+}
+
+.status-item span, .metric-item span, .analytics-item span {
+    color: #334155 !important;
+}
+
+.analytics-item .fw-bold {
+    color: #1e293b !important;
+}
+
+.analytics-item small {
+    color: #64748b !important;
+}
+
+.notifications-card .alert {
+    background: rgba(255, 255, 255, 0.8) !important;
+    border: 1px solid rgba(226, 232, 240, 0.5) !important;
+}
+
+.notifications-card .alert.alert-success {
+    background: rgba(16, 185, 129, 0.1) !important;
+    border-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+.notifications-card .alert.alert-warning {
+    background: rgba(245, 158, 11, 0.1) !important;
+    border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+.notifications-card .alert.alert-info {
+    background: rgba(59, 130, 246, 0.1) !important;
+    border-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+.notifications-card .alert .fw-bold {
+    color: inherit !important;
+}
+
+.notifications-card .alert small {
+    color: inherit !important;
+    opacity: 0.8;
+}
+/* Light Theme Card Overrides */
+.card {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+}
+
+.card-header {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+/* Light Theme Recent Uploads Override */
+.recent-uploads-card {
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #1e293b !important;
+}
+
+.recent-uploads-card .card-header {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    color: #1e293b !important;
+}
+
+.recent-uploads-card .card-header h5,
+.recent-uploads-card .card-header i {
+    color: #1e293b !important;
+}
+
+.recent-uploads-card .btn-outline-success {
+    border-color: #10b981 !important;
+    color: #10b981 !important;
+}
+
+.recent-uploads-card .btn-outline-success:hover {
+    background: #10b981 !important;
+    color: white !important;
+}
+
+.recent-uploads-card .avatar-sm {
+    background: #f3f4f6 !important;
+}
+
+.recent-uploads-card .avatar-sm i {
+    color: #3b82f6 !important;
+}
+
+.recent-uploads-card .badge.bg-light {
+    background: #f3f4f6 !important;
+    color: #1e293b !important;
+}
+
+.recent-uploads-card .text-center {
+    color: #1e293b !important;
+}
+
+.recent-uploads-card .text-center h5,
+.recent-uploads-card .text-center p {
+    color: #1e293b !important;
+}
+
+.recent-uploads-card .text-center .fa-4x {
+    color: #9ca3af !important;
+}
+/* Blue Theme Dashboard Override */
+.container-fluid {
+    background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%) !important;
+    min-height: 100vh;
+}
+
+/* All Cards Blue Theme */
+.card {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+    border: none !important;
+    color: white !important;
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3) !important;
+}
+
+.card-header {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+}
+
+.card-body {
+    color: white !important;
+}
+
+/* Statistics Cards */
+.stat-card {
+    background: linear-gradient(135deg, #3b82f6, #1e40af) !important;
+    color: white !important;
+}
+
+.stat-number {
+    color: white !important;
+}
+
+.stat-label {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* All Card Titles and Icons */
+.card-title, .card-header h5, .card-header h6 {
+    color: white !important;
+}
+
+.card-header i, .feature-icon i {
+    color: white !important;
+}
+
+/* Tables in Blue Theme */
+.table {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: white !important;
+}
+
+.table thead th {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.table tbody td {
+    color: white !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Badges in Blue Theme */
+.badge {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+}
+
+.badge.bg-success {
+    background: rgba(16, 185, 129, 0.8) !important;
+}
+
+.badge.bg-warning {
+    background: rgba(245, 158, 11, 0.8) !important;
+}
+
+.badge.bg-info {
+    background: rgba(6, 182, 212, 0.8) !important;
+}
+
+/* Buttons Blue Theme */
+.btn {
+    background: rgba(255, 255, 255, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    color: white !important;
+}
+
+.btn:hover {
+    background: rgba(255, 255, 255, 0.3) !important;
+    color: white !important;
+}
+
+/* Alerts Blue Theme */
+.alert {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+}
+
+/* Progress Bars */
+.progress {
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* All Text Elements */
+.card * {
+    color: white !important;
+}
+
+.text-muted {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+small {
+    color: rgba(255, 255, 255, 0.8) !important;
+}

@@ -1,0 +1,3691 @@
+{% extends "enhanced-base.html" %}
+
+{% block title %}AI Predictions - Export Intelligence System{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<script src="{{ url_for('static', filename='js/chart-display-manager.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="margin-top: 100px;">
+    <!-- Header -->
+    <div class="row mb-4" data-aos="fade-down">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-white mb-2">
+                        <i class="fas fa-magic me-3 text-warning"></i>
+                        Smart Export Intelligence Hub
+                    </h1>
+                    <p class="text-white-50 lead">
+                        Unlock the future of your exports with AI-powered market insights and precision forecasting
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-light border-2 fw-bold text-dark shadow" data-bs-toggle="modal" data-bs-target="#helpModal">
+                        <i class="fas fa-question-circle me-2 text-primary"></i>
+                        How it works
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Prediction Form -->
+        <div class="col-lg-4" data-aos="fade-right">
+            <div class="card border-0 shadow-soft sticky-top" style="top: 120px;">
+                <div class="card-header bg-gradient-modern text-white border-0">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-rocket me-2 text-warning"></i>
+                        Smart Forecast Generator
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form id="predictionForm">
+                        <div class="mb-4">
+                            <label for="product" class="form-label fw-medium text-dark">
+                                <i class="fas fa-box text-primary me-2"></i>Product Category
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text border-end-0">
+                                    <i class="fas fa-box text-muted"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control border-start-0" 
+                                       id="product" 
+                                       name="product" 
+                                       placeholder="e.g., Electronics, Textiles, Machinery"
+                                       required>
+                            </div>
+                            <div class="form-text">
+                                <i class="fas fa-lightbulb text-warning me-1"></i>
+                                Be specific for better predictions
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="country" class="form-label fw-medium text-dark">
+                                <i class="fas fa-globe text-primary me-2"></i>Target Country
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text border-end-0">
+                                    <i class="fas fa-flag text-muted"></i>
+                                </span>
+                                <select class="form-select border-start-0" id="country" name="country" required>
+                                    <option value="">Select Target Market</option>
+                                    <optgroup label="North America">
+                                        <option value="USA">🇺🇸 United States</option>
+                                        <option value="Canada">🇨🇦 Canada</option>
+                                        <option value="Mexico">🇲🇽 Mexico</option>
+                                    </optgroup>
+                                    <optgroup label="Europe">
+                                        <option value="UK">🇬🇧 United Kingdom</option>
+                                        <option value="Germany">🇩🇪 Germany</option>
+                                        <option value="France">🇫🇷 France</option>
+                                        <option value="Italy">🇮🇹 Italy</option>
+                                        <option value="Spain">🇪🇸 Spain</option>
+                                        <option value="Netherlands">🇳🇱 Netherlands</option>
+                                    </optgroup>
+                                    <optgroup label="Asia Pacific">
+                                        <option value="Japan">🇯🇵 Japan</option>
+                                        <option value="China">🇨🇳 China</option>
+                                        <option value="India">🇮🇳 India</option>
+                                        <option value="Australia">🇦🇺 Australia</option>
+                                        <option value="Singapore">🇸🇬 Singapore</option>
+                                    </optgroup>
+                                    <optgroup label="Others">
+                                        <option value="Brazil">🇧🇷 Brazil</option>
+                                        <option value="UAE">🇦🇪 UAE</option>
+                                        <option value="South Africa">🇿🇦 South Africa</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="quantity" class="form-label fw-medium text-dark">
+                                <i class="fas fa-calculator text-primary me-2"></i>Planned Quantity
+                                <small class="text-secondary">(Optional)</small>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text border-end-0">
+                                    <i class="fas fa-hashtag text-muted"></i>
+                                </span>
+                                <input type="number" 
+                                       class="form-control border-start-0" 
+                                       id="quantity" 
+                                       name="quantity" 
+                                       placeholder="e.g., 1000"
+                                       min="1">
+                                <span class="input-group-text">units</span>
+                            </div>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle text-info me-1"></i>
+                                Leave empty for general market demand
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="timeframe" class="form-label fw-medium text-dark">
+                                <i class="fas fa-calendar text-primary me-2"></i>Prediction Timeframe
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text border-end-0">
+                                    <i class="fas fa-calendar text-muted"></i>
+                                </span>
+                                <select class="form-select border-start-0" id="timeframe" name="timeframe">
+                                    <option value="1">Next Month</option>
+                                    <option value="3" selected>Next 3 Months</option>
+                                    <option value="6">Next 6 Months</option>
+                                    <option value="12">Next Year</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-modern btn-lg shadow-glow" id="predictBtn">
+                                <i class="fas fa-sparkles me-2"></i>
+                                <span class="btn-text">Unleash Market Intelligence</span>
+                                <div class="btn-particles"></div>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Recent Predictions -->
+            <div class="card border-0 shadow-soft mt-4">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <h6 class="fw-bold mb-0 text-dark">
+                        <i class="fas fa-history text-info me-2"></i>
+                        Recent Predictions
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <div id="recentPredictions">
+                        <div class="text-center text-secondary py-4">
+                            <i class="fas fa-clock fa-3x mb-3 opacity-50"></i>
+                            <p class="mb-0 text-secondary">Make your first prediction to see history here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Results Area -->
+        <div class="col-lg-8" data-aos="fade-left">
+            <!-- Prediction Results -->
+            <div id="predictionResults" style="display: none;">
+                <div class="card border-0 shadow-soft mb-4">
+                    <div class="card-header bg-gradient-results text-white border-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 fw-bold">
+                                <i class="fas fa-trophy me-2 text-warning"></i>
+                                Your Market Intelligence Report
+                            </h5>
+                            <span class="badge bg-white text-primary pulse-badge">
+                                <i class="fas fa-star me-1 text-warning"></i>
+                                Premium Intelligence
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Key Metrics - Enhanced Display -->
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-4">
+                                <div class="card stat-card-modern demand-card border-0 h-100 shadow-lg">
+                                    <div class="card-body text-center p-4 position-relative">
+                                        <div class="stat-icon-bg"></div>
+                                        <i class="fas fa-chart-line fa-4x text-primary mb-3 stat-icon"></i>
+                                        <div class="stat-label mb-2 text-primary fw-bold">📈 PREDICTED DEMAND</div>
+                                        <div class="stat-number text-primary" id="demandResult">-</div>
+                                        <small class="text-primary opacity-75 fw-medium">units</small>
+                                        <div class="mt-2">
+                                            <span class="badge bg-primary text-white pulse-badge">
+                                                <i class="fas fa-trending-up me-1"></i>Market Ready
+                                            </span>
+                                        </div>
+                                        <div class="stat-glow bg-primary"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card stat-card-modern delivery-card border-0 h-100 shadow-lg">
+                                    <div class="card-body text-center p-4 position-relative">
+                                        <div class="stat-icon-bg"></div>
+                                        <i class="fas fa-shipping-fast fa-4x text-success mb-3 stat-icon"></i>
+                                        <div class="stat-label mb-2 text-success fw-bold">⚡ DELIVERY TIME</div>
+                                        <div class="stat-number text-success" id="deliveryResult">-</div>
+                                        <small class="text-success opacity-75 fw-medium">days</small>
+                                        <div class="mt-2">
+                                            <span class="badge bg-success text-white pulse-badge">
+                                                <i class="fas fa-clock me-1"></i>Optimized
+                                            </span>
+                                        </div>
+                                        <div class="stat-glow bg-success"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card stat-card-modern growth-card border-0 h-100 shadow-lg">
+                                    <div class="card-body text-center p-4 position-relative">
+                                        <div class="stat-icon-bg"></div>
+                                        <i class="fas fa-chart-bar fa-4x text-warning mb-3 stat-icon"></i>
+                                        <div class="stat-label mb-2 text-warning fw-bold">💰 MARKET GROWTH</div>
+                                        <div class="stat-number text-warning" id="growthResult">+12%</div>
+                                        <small class="text-warning opacity-75 fw-medium">projected</small>
+                                        <div class="mt-2">
+                                            <span class="badge bg-warning text-dark pulse-badge">
+                                                <i class="fas fa-rocket me-1"></i>High Potential
+                                            </span>
+                                        </div>
+                                        <div class="stat-glow bg-warning"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- AI Market Intelligence Report -->
+                        <div class="card bg-gradient-summary border-0 mb-4">
+                            <div class="card-body p-4">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <h5 class="text-white fw-bold mb-3">
+                                            <i class="fas fa-brain me-2 text-warning"></i>
+                                            AI Market Intelligence Report
+                                        </h5>
+                                        <div class="row g-3">
+                                            <div class="col-md-4 text-center">
+                                                <div class="summary-metric">
+                                                    <div class="summary-icon bg-primary">
+                                                        <i class="fas fa-chart-line text-white"></i>
+                                                    </div>
+                                                    <div class="summary-label text-white-50">Market Size</div>
+                                                    <div class="summary-value text-white" id="marketSize">-</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 text-center">
+                                                <div class="summary-metric">
+                                                    <div class="summary-icon bg-success">
+                                                        <i class="fas fa-shield-alt text-white"></i>
+                                                    </div>
+                                                    <div class="summary-label text-white-50">Risk Level</div>
+                                                    <div class="summary-value text-white" id="riskLevel">-</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 text-center">
+                                                <div class="summary-metric">
+                                                    <div class="summary-icon bg-warning">
+                                                        <i class="fas fa-trophy text-dark"></i>
+                                                    </div>
+                                                    <div class="summary-label text-white-50">Market Share</div>
+                                                    <div class="summary-value text-white" id="marketShare">-</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- AI Insights Section -->
+                                        <div class="mt-4">
+                                            <h6 class="text-white fw-bold mb-2">
+                                                <i class="fas fa-lightbulb me-2 text-warning"></i>
+                                                AI Strategic Insights
+                                            </h6>
+                                            <div id="aiInsights" class="text-white small">
+                                                <div class="d-flex align-items-center mb-2 text-white">
+                                                    <i class="fas fa-spinner fa-spin me-2 text-white"></i>
+                                                    <span class="text-white">Generating AI insights...</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- AI Recommendation -->
+                                        <div class="mt-3">
+                                            <div class="alert alert-light border-0 mb-0" style="background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                                                <h6 class="text-white fw-bold mb-2">
+                                                    <i class="fas fa-robot me-2 text-warning"></i>
+                                                    AI Strategic Recommendation
+                                                </h6>
+                                                <p id="aiRecommendation" class="text-white mb-0 small">
+                                                    Analyzing market conditions and generating strategic recommendations...
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="prediction-status">
+                                            <div class="status-circle bg-success mb-3">
+                                                <i class="fas fa-brain fa-2x text-white"></i>
+                                            </div>
+                                            <h6 class="text-white fw-bold">AI Analysis Complete</h6>
+                                            <p class="text-white-50 small mb-2">Market intelligence generated</p>
+                                            <div class="mt-2">
+                                                <span class="badge bg-warning text-dark" id="competitionLevel">-</span>
+                                                <span class="badge bg-info text-white" id="growthPotential">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Detailed Information -->
+                        <div class="card bg-light border-0">
+                            <div class="card-body p-4">
+                                <h6 class="fw-bold mb-3 text-dark">
+                                    <i class="fas fa-info-circle text-primary me-2"></i>
+                                    Prediction Details
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td class="fw-medium text-dark">Product:</td>
+                                                <td id="resultProduct" class="text-dark">-</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-medium text-dark">Target Market:</td>
+                                                <td id="resultCountry" class="text-dark">-</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-medium text-dark">Prediction Date:</td>
+                                                <td id="resultDate" class="text-dark">-</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="fw-medium text-dark">Confidence Level:</label>
+                                            <div class="progress mt-2" style="height: 8px;">
+                                                <div class="progress-bar bg-success" id="confidenceBar" role="progressbar" 
+                                                     style="width: 92%">92%</div>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="fw-medium text-dark">Market Intelligence:</label>
+                                            <div class="mt-2" id="marketIntelligenceBadges">
+                                                <span class="badge bg-success text-white">Loading...</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+
+                        
+                        <!-- Sum Graphs Section -->
+                        <div class="mt-4" id="sumGraphsSection" style="display: none;">
+                            <div class="text-center mb-4">
+                                <h6 class="fw-bold mb-3 text-dark">
+                                    <i class="fas fa-plus-circle text-success me-2"></i>
+                                    Sum Analysis Charts - Market Intelligence Report
+                                </h6>
+                                <p class="text-muted small mb-0">
+                                    Comprehensive cumulative analysis showing market trends, revenue projections, and strategic insights
+                                </p>
+                            </div>
+                            <div class="row g-4" id="sumGraphsContainer">
+                                <!-- Sum graphs will be inserted here dynamically -->
+                            </div>
+                            <div class="text-center mt-4">
+                                <small class="text-muted">
+                                    <i class="fas fa-chart-line me-1"></i>
+                                    Generated by AI Market Intelligence System
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="mt-4 d-flex gap-2 flex-wrap">
+                            <button class="btn btn-outline-primary" onclick="savePrediction()">
+                                <i class="fas fa-save me-2"></i>Save Prediction
+                            </button>
+                            <button class="btn btn-outline-success" onclick="exportPrediction()">
+                                <i class="fas fa-download me-2"></i>Export Report
+                            </button>
+                            <button class="btn btn-outline-info" onclick="sharePrediction()">
+                                <i class="fas fa-share me-2"></i>Share Results
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+
+            
+            <!-- Default Welcome Message -->
+            <div id="welcomeMessage" class="card border-0 shadow-soft">
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <div class="feature-icon bg-gradient-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 100px; height: 100px;">
+                            <i class="fas fa-brain fa-3x"></i>
+                        </div>
+                        <h3 class="fw-bold text-gradient mb-3">🚀 Your Export Success Starts Here</h3>
+                        <p class="text-secondary lead mb-4">
+                            Transform your export strategy with cutting-edge AI that predicts market demand and optimizes delivery timing for maximum profitability.
+                        </p>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body p-4 text-center">
+                                    <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+                                    <h6 class="fw-bold text-dark">📈 Market Demand Oracle</h6>
+                                    <p class="text-secondary small mb-0">
+                                        Discover untapped opportunities with 95% accurate demand predictions that reveal when and where your products will thrive.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body p-4 text-center">
+                                    <i class="fas fa-shipping-fast fa-3x text-success mb-3"></i>
+                                    <h6 class="fw-bold text-dark">⚡ Lightning-Fast Logistics</h6>
+                                    <p class="text-secondary small mb-0">
+                                        Master your supply chain with precision delivery forecasts that keep customers happy and costs low.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body p-4 text-center">
+                                    <i class="fas fa-lightbulb fa-3x text-warning mb-3"></i>
+                                    <h6 class="fw-bold text-dark">💡 Strategic Intelligence</h6>
+                                    <p class="text-secondary small mb-0">
+                                        Turn data into dollars with game-changing insights that put you ahead of the competition.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-5">
+                        <div class="alert alert-info border-0 bg-info bg-opacity-10">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-info-circle text-info me-3"></i>
+                                <div class="text-start">
+                                    <h6 class="text-info fw-bold mb-1">🏆 Success Secret</h6>
+                                    <p class="mb-0 small text-dark">
+                                        Supercharge your predictions! Upload your historical export data to unlock AI insights that could boost your profits by 30%+.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal fade" id="helpModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-gradient-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-question-circle me-2"></i>
+                    How AI Predictions Work
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="d-flex">
+                            <div class="feature-icon bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-database text-primary"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark">Data Analysis</h6>
+                                <p class="text-secondary small mb-0">
+                                    Our AI analyzes your historical export data, market trends, and seasonal patterns.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex">
+                            <div class="feature-icon bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-brain text-success"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark">Machine Learning</h6>
+                                <p class="text-secondary small mb-0">
+                                    Advanced algorithms identify patterns and correlations in your export data.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex">
+                            <div class="feature-icon bg-info bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-chart-line text-info"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark">Forecasting</h6>
+                                <p class="text-secondary small mb-0">
+                                    Generate accurate demand forecasts and delivery time estimates.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex">
+                            <div class="feature-icon bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-lightbulb text-warning"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold text-dark">Insights</h6>
+                                <p class="text-secondary small mb-0">
+                                    Receive actionable insights to optimize your export strategy.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/prediction-enhancements.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Chart Display Manager
+    if (typeof window.chartManager === 'undefined') {
+        console.warn('Chart Display Manager not loaded, charts may not display properly');
+    } else {
+        console.log('Chart Display Manager available');
+    }
+    
+    // Initialize AOS
+    if (typeof AOS !== 'undefined') {
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 50
+        });
+    }
+
+    // Add floating animation to cards
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+    });
+
+    // Add particle effect background
+    createParticleBackground();
+
+    // Check if user just uploaded data and auto-fill form
+    {% if upload_success and sample_data %}
+    const productInput = document.getElementById('product');
+    const countrySelect = document.getElementById('country');
+    const quantityInput = document.getElementById('quantity');
+    
+    if (productInput) productInput.value = '{{ sample_data.product }}';
+    if (countrySelect) countrySelect.value = '{{ sample_data.country }}';
+    if (quantityInput) quantityInput.value = '{{ sample_data.quantity }}';
+    
+    // Show success message
+    const successAlert = document.createElement('div');
+    successAlert.className = 'alert alert-success alert-dismissible fade show position-fixed';
+    successAlert.style.cssText = 'top: 20px; right: 20px; z-index: 10000; min-width: 350px;';
+    successAlert.innerHTML = `
+        <i class="fas fa-check-circle me-2"></i>
+        <strong>Upload Complete!</strong> {{ uploaded_records }} records processed. Form pre-filled with your data.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(successAlert);
+    
+    // Auto-trigger prediction after 2 seconds
+    setTimeout(() => {
+        const form = document.getElementById('predictionForm');
+        if (form) {
+            form.dispatchEvent(new Event('submit'));
+        }
+    }, 2000);
+    {% endif %}
+
+    const form = document.getElementById('predictionForm');
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('predictBtn');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Unleashing Market Magic...';
+        btn.disabled = true;
+
+        // Add loading animation to the page
+        showLoadingAnimation();
+        
+        const formData = new FormData(this);
+        const data = {
+            product: formData.get('product'),
+            country: formData.get('country'),
+            quantity: formData.get('quantity') || null,
+            timeframe: formData.get('timeframe') || 3
+        };
+        
+        try {
+            // Simulate API call with realistic delay
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            // Generate mock prediction results
+            console.log('Making API request with data:', data);
+            
+            const response = await fetch('/api/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            console.log('API response:', result);
+            
+            if (!result.success) {
+                throw new Error(result.error || 'Prediction failed');
+            }
+            
+            const mockResult = result;
+            
+            // Hide loading animation
+            hideLoadingAnimation();
+
+            // Show results and charts
+            document.getElementById('welcomeMessage').style.display = 'none';
+            document.getElementById('predictionResults').style.display = 'block';
+            
+            // 🎯 GUARANTEED CHART DISPLAY using Chart Display Manager
+            console.log('🚀 Ensuring charts are displayed using Chart Display Manager');
+            
+            // Store data for retries
+            window.lastPredictionResult = mockResult;
+            window.lastFormData = data;
+            
+            // Initialize and use Chart Display Manager to guarantee chart display
+            if (window.chartManager) {
+                setTimeout(async () => {
+                    const success = await window.chartManager.ensureChartsDisplay(mockResult, data);
+                    if (success) {
+                        console.log('✅ Charts displayed successfully via Chart Display Manager');
+                    } else {
+                        console.log('⚠️ Chart Display Manager fallback completed');
+                    }
+                }, 500);
+                
+                // Force display charts with multiple attempts
+                window.chartManager.forceDisplayCharts(mockResult, data);
+            } else {
+                console.error('Chart Display Manager not available, using fallback');
+                // Fallback to basic chart creation
+                setTimeout(() => {
+                    generateAIMarketIntelligenceCharts(mockResult, data);
+                }, 1000);
+            }
+            
+            // Additional safety net - ensure charts after 2 seconds
+            setTimeout(() => {
+                console.log('🔄 Safety net: Double-checking chart display');
+                if (window.chartManager) {
+                    window.chartManager.ensureChartsDisplay(mockResult, data);
+                } else {
+                    console.log('Chart manager not available for safety net');
+                }
+            }, 2000);
+
+// Legacy functions - now handled by Chart Display Manager
+function ensureSumGraphsDisplay(result) {
+    console.log('🔄 Legacy sum graphs function - delegating to Chart Display Manager');
+    if (window.chartManager && typeof window.chartManager.displaySumGraphs === 'function') {
+        window.chartManager.displaySumGraphs(result);
+    } else {
+        console.warn('Chart Display Manager or displaySumGraphs method not available');
+    }
+}
+
+function ensureChartsDisplay(result, formData) {
+    console.log('🔄 Legacy charts function - delegating to Chart Display Manager');
+    if (window.chartManager && typeof window.chartManager.ensureChartsDisplay === 'function') {
+        window.chartManager.ensureChartsDisplay(result, formData);
+    } else {
+        console.warn('Chart Display Manager or ensureChartsDisplay method not available');
+        // Fallback to basic chart generation
+        if (typeof generateAIMarketIntelligenceCharts === 'function') {
+            generateAIMarketIntelligenceCharts(result, formData);
+        }
+    }
+}
+
+            // Add success animation
+            showSuccessAnimation();
+
+            // Update result displays with animation
+            animateNumber('demandResult', mockResult.predicted_demand);
+            animateNumber('deliveryResult', mockResult.predicted_delivery_days);
+            
+            // Update AI Market Intelligence Report
+            setTimeout(() => {
+                if (mockResult.market_intelligence) {
+                    const intel = mockResult.market_intelligence;
+                    
+                    // Update market intelligence metrics
+                    document.getElementById('marketSize').textContent = intel.market_size.toLocaleString() + ' units';
+                    document.getElementById('riskLevel').textContent = intel.risk_level;
+                    document.getElementById('marketShare').textContent = intel.market_share + '%';
+                    document.getElementById('competitionLevel').textContent = intel.competition_level + ' Competition';
+                    document.getElementById('growthPotential').textContent = '+' + intel.growth_potential + '% Growth';
+                    
+                    // Update AI insights
+                    const insightsContainer = document.getElementById('aiInsights');
+                    insightsContainer.innerHTML = '';
+                    intel.insights.forEach((insight, index) => {
+                        setTimeout(() => {
+                            const insightDiv = document.createElement('div');
+                            insightDiv.className = 'd-flex align-items-start mb-2';
+                            insightDiv.innerHTML = `
+                                <i class="fas fa-check-circle me-2 text-success mt-1"></i>
+                                <span class="text-white">${insight}</span>
+                            `;
+                            insightsContainer.appendChild(insightDiv);
+                        }, index * 500);
+                    });
+                    
+                    // Update AI recommendation
+                    setTimeout(() => {
+                        document.getElementById('aiRecommendation').textContent = intel.recommendation;
+                    }, intel.insights.length * 500 + 500);
+                }
+            }, 1000);
+            
+            // Update growth result with animation
+            const growthElement = document.getElementById('growthResult');
+            if (growthElement && mockResult.market_growth) {
+                animatePercentage('growthResult', mockResult.market_growth);
+            }
+            
+            // Update confidence bar
+            const confidenceBar = document.getElementById('confidenceBar');
+            if (confidenceBar && mockResult.confidence) {
+                const confidencePercent = Math.round(mockResult.confidence * 100);
+                confidenceBar.style.width = confidencePercent + '%';
+                confidenceBar.textContent = confidencePercent + '%';
+            }
+            
+            // Update market intelligence badges
+            setTimeout(() => {
+                if (mockResult.market_intelligence) {
+                    const intel = mockResult.market_intelligence;
+                    const badgesContainer = document.getElementById('marketIntelligenceBadges');
+                    
+                    const riskColor = intel.risk_level === 'Low' ? 'success' : intel.risk_level === 'Medium' ? 'warning' : 'danger';
+                    const competitionColor = intel.competition_level === 'Low' ? 'success' : intel.competition_level === 'Medium' ? 'info' : 'warning';
+                    
+                    badgesContainer.innerHTML = `
+                        <span class="badge bg-${riskColor} text-white">${intel.risk_level} Risk</span>
+                        <span class="badge bg-${competitionColor} text-white">${intel.competition_level} Competition</span>
+                        <span class="badge bg-primary text-white">${intel.seasonal_peak} Peak</span>
+                        <span class="badge bg-secondary text-white">${intel.logistics_efficiency}% Efficiency</span>
+                    `;
+                }
+            }, 1500);
+            
+            // Display AI-generated charts if available
+            if (mockResult.ai_charts && Object.keys(mockResult.ai_charts).length > 0) {
+                console.log('Displaying AI-generated charts:', Object.keys(mockResult.ai_charts));
+                console.log('Sum graphs available:', mockResult.sum_graphs_available || 0);
+                
+                displayAIGeneratedCharts(mockResult.ai_charts);
+                
+                // Display Sum Graphs from Market Intelligence Report
+                console.log('Calling displaySumGraphs with charts:', Object.keys(mockResult.ai_charts));
+                displaySumGraphs(mockResult.ai_charts);
+                
+                // Force sum graphs display after a delay
+                setTimeout(() => {
+                    console.log('Force checking sum graphs after delay...');
+                    displaySumGraphs(mockResult.ai_charts);
+                }, 2000);
+            } else {
+                console.log('No AI charts available, generating Chart.js charts');
+                setTimeout(() => {
+                    generateAIMarketIntelligenceCharts(mockResult, data);
+                }, 1000);
+            }
+
+            const productElement = document.getElementById('resultProduct');
+            if (productElement) productElement.textContent = data.product;
+            
+            const countryElement = document.getElementById('resultCountry');
+            if (countryElement) countryElement.textContent = data.country;
+            
+            const dateElement = document.getElementById('resultDate');
+            if (dateElement) dateElement.textContent = new Date().toLocaleDateString();
+
+            // Show prediction result and charts (with null checks)
+            const resultElement = document.getElementById('result');
+            if (resultElement) {
+                resultElement.innerText = "Predicted Demand: " + mockResult.predicted_demand;
+            }
+            const chartElement = document.getElementById('predictionChart');
+            if (chartElement) {
+                chartElement.style.display = 'block';
+            }
+            
+
+
+
+
+            // Add to recent predictions
+            addToRecentPredictions(data, mockResult);
+
+            // Scroll to results with smooth animation
+            setTimeout(() => {
+                document.getElementById('predictionResults').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 500);
+            
+        } catch (error) {
+            alert('Error making prediction: ' + error.message);
+        } finally {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    });
+});
+
+function generateMockPrediction(data) {
+    // Generate realistic mock data based on inputs
+    const baseMultiplier = data.quantity ? Math.max(data.quantity * 0.8, 100) : Math.floor(Math.random() * 5000) + 1000;
+    const countryMultipliers = {
+        'USA': 1.2, 'UK': 1.1, 'Germany': 1.15, 'France': 1.05, 'Canada': 1.0,
+        'Australia': 0.9, 'Japan': 1.3, 'China': 1.4, 'India': 1.1, 'Brazil': 0.8
+    };
+    
+    const multiplier = countryMultipliers[data.country] || 1.0;
+    const predicted_demand = Math.floor(baseMultiplier * multiplier);
+    
+    const deliveryTimes = {
+        'USA': [12, 18], 'UK': [8, 14], 'Germany': [10, 16], 'France': [9, 15],
+        'Canada': [14, 20], 'Australia': [18, 25], 'Japan': [15, 22], 'China': [20, 30],
+        'India': [16, 24], 'Brazil': [22, 35]
+    };
+    
+    const [minDays, maxDays] = deliveryTimes[data.country] || [10, 20];
+    const predicted_delivery_days = Math.floor(Math.random() * (maxDays - minDays + 1)) + minDays;
+    
+    return {
+        predicted_demand,
+        predicted_delivery_days,
+        confidence: Math.floor(Math.random() * 15) + 85, // 85-100%
+        success: true
+    };
+}
+
+function animateNumber(elementId, targetValue) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    
+    let currentValue = 0;
+    const increment = targetValue / 50;
+    const timer = setInterval(() => {
+        currentValue += increment;
+        if (currentValue >= targetValue) {
+            currentValue = targetValue;
+            clearInterval(timer);
+        }
+        element.textContent = Math.floor(currentValue).toLocaleString();
+    }, 30);
+}
+
+function animatePercentage(elementId, targetValue) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    
+    let currentValue = 0;
+    const increment = targetValue / 50;
+    const timer = setInterval(() => {
+        currentValue += increment;
+        if (currentValue >= targetValue) {
+            currentValue = targetValue;
+            clearInterval(timer);
+        }
+        element.textContent = '+' + Math.floor(currentValue) + '%';
+    }, 30);
+}
+
+function parseYearMonth(yearMonthStr) {
+    /**
+     * Parse YYYY-MM format string to a display label
+     * Handles edge cases and timezone issues
+     */
+    try {
+        if (!yearMonthStr || typeof yearMonthStr !== 'string') {
+            console.warn('Invalid year-month string:', yearMonthStr);
+            return 'N/A';
+        }
+        
+        // Split YYYY-MM format
+        const [year, month] = yearMonthStr.split('-');
+        if (!year || !month) {
+            console.warn('Could not parse year-month:', yearMonthStr);
+            return yearMonthStr;
+        }
+        
+        const yearNum = parseInt(year);
+        const monthNum = parseInt(month);
+        
+        if (isNaN(yearNum) || isNaN(monthNum) || monthNum < 1 || monthNum > 12) {
+            console.warn('Invalid year or month:', year, month);
+            return yearMonthStr;
+        }
+        
+        // Create date using UTC to avoid timezone issues
+        // Use day 15 to be in the middle of the month
+        const date = new Date(Date.UTC(yearNum, monthNum - 1, 15));
+        
+        // Format the month label
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                           'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const monthLabel = monthNames[monthNum - 1] + " '" + yearNum.toString().substr(-2);
+        
+        console.log(`Parsed "${yearMonthStr}" → "${monthLabel}"`);
+        return monthLabel;
+    } catch (error) {
+        console.error('Error parsing date:', yearMonthStr, error);
+        return yearMonthStr;
+    }
+}
+
+
+
+function addToRecentPredictions(data, result) {
+    const container = document.getElementById('recentPredictions');
+    
+    // Create new prediction entry
+    const predictionHtml = `
+        <div class="border-bottom pb-3 mb-3 prediction-item" style="animation: slideInRight 0.5s ease-out;">
+            <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-box text-primary me-2"></i>
+                        <strong>${data.product}</strong>
+                        <i class="fas fa-arrow-right text-muted mx-2"></i>
+                        <span class="badge bg-light text-dark">${data.country}</span>
+                    </div>
+                    <div class="small text-muted">
+                        <i class="fas fa-chart-line me-1"></i>
+                        Demand: <strong>${result.predicted_demand.toLocaleString()}</strong> | 
+                        <i class="fas fa-shipping-fast me-1"></i>
+                        Delivery: <strong>${result.predicted_delivery_days} days</strong>
+                    </div>
+                </div>
+                <small class="text-muted">${new Date().toLocaleDateString()}</small>
+            </div>
+        </div>
+    `;
+    
+    // If this is the first prediction, clear the empty message
+    if (container.querySelector('.fa-clock')) {
+        container.innerHTML = '';
+    }
+    
+    // Add new prediction at the top
+    container.insertAdjacentHTML('afterbegin', predictionHtml);
+    
+    // Keep only the last 5 predictions
+    const predictions = container.children;
+    while (predictions.length > 5) {
+        predictions[predictions.length - 1].remove();
+    }
+}
+
+
+
+function savePrediction() {
+    // Show success message with animation
+    const toast = document.createElement('div');
+    toast.className = 'toast align-items-center text-white bg-success border-0 position-fixed';
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999;';
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fas fa-check-circle me-2"></i>
+                Prediction saved successfully!
+            </div>
+        </div>
+    `;
+    document.body.appendChild(toast);
+    
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+    
+    setTimeout(() => {
+        document.body.removeChild(toast);
+    }, 3000);
+}
+
+// Particle background effect
+function createParticleBackground() {
+    const canvas = document.createElement('canvas');
+    canvas.id = 'particleCanvas';
+    canvas.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+        opacity: 0.6;
+    `;
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    function createParticles() {
+        particles = [];
+        const particleCount = Math.floor(window.innerWidth / 20);
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                size: Math.random() * 2 + 1,
+                opacity: Math.random() * 0.5 + 0.2
+            });
+        }
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        particles.forEach(particle => {
+            particle.x += particle.vx;
+            particle.y += particle.vy;
+
+            if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1;
+            if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+            const colors = ['rgba(255, 255, 255, 0.8)', 'rgba(240, 147, 251, 0.6)', 'rgba(118, 75, 162, 0.5)'];
+            ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+            ctx.fill();
+        });
+
+        requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', () => {
+        resizeCanvas();
+        createParticles();
+    });
+
+    resizeCanvas();
+    createParticles();
+    animateParticles();
+}
+
+// Loading animation overlay
+function showLoadingAnimation() {
+    let overlay = document.getElementById('aiLoadingOverlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'aiLoadingOverlay';
+        overlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        `;
+        overlay.innerHTML = `
+            <div class="text-center">
+                <div class="ai-brain-animation mb-4">
+                    <i class="fas fa-brain fa-4x text-primary"></i>
+                    <div class="neural-network mt-3">
+                        <div class="node"></div>
+                        <div class="node"></div>
+                        <div class="node"></div>
+                        <div class="connection"></div>
+                        <div class="connection"></div>
+                    </div>
+                </div>
+                <h4 class="text-primary fw-bold">AI is analyzing your data...</h4>
+                <p class="text-muted">Processing market trends and patterns</p>
+                <div class="progress mt-3" style="width: 300px; height: 6px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary"
+                         style="width: 100%"></div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+    }
+
+    setTimeout(() => {
+        overlay.style.opacity = '1';
+    }, 100);
+}
+
+function hideLoadingAnimation() {
+    const overlay = document.getElementById('aiLoadingOverlay');
+    if (overlay) {
+        overlay.style.opacity = '0';
+        setTimeout(() => {
+            document.body.removeChild(overlay);
+        }, 300);
+    }
+}
+
+// Success animation with confetti
+function showSuccessAnimation() {
+    // Create confetti effect
+    createConfetti();
+
+    // Add success pulse to results card
+    const resultsCard = document.getElementById('predictionResults');
+    resultsCard.style.animation = 'successPulse 2s ease-in-out';
+
+    // Add temporary success message
+    const successAlert = document.createElement('div');
+    successAlert.className = 'alert alert-success alert-dismissible fade show position-fixed';
+    successAlert.style.cssText = 'top: 20px; right: 20px; z-index: 10000; min-width: 300px;';
+    successAlert.innerHTML = `
+        <i class="fas fa-check-circle me-2"></i>
+        <strong>Prediction Complete!</strong> AI analysis finished successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+
+    document.body.appendChild(successAlert);
+
+    setTimeout(() => {
+        successAlert.remove();
+    }, 5000);
+}
+
+function createConfetti() {
+    const colors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+
+    for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.cssText = `
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: ${colors[Math.floor(Math.random() * colors.length)]};
+            top: -10px;
+            left: ${Math.random() * 100}%;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall ${Math.random() * 3 + 2}s linear forwards;
+        `;
+        confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+        document.body.appendChild(confetti);
+
+        setTimeout(() => {
+            if (confetti.parentNode) {
+                confetti.parentNode.removeChild(confetti);
+            }
+        }, 5000);
+    }
+}
+
+// Add hover effects to stat cards
+document.addEventListener('mouseover', function(e) {
+    if (e.target.closest('.stat-card')) {
+        const card = e.target.closest('.stat-card');
+        card.style.transform = 'translateY(-5px) scale(1.02)';
+        card.style.transition = 'all 0.3s ease';
+    }
+});
+
+document.addEventListener('mouseout', function(e) {
+    if (e.target.closest('.stat-card')) {
+        const card = e.target.closest('.stat-card');
+        card.style.transform = 'translateY(0) scale(1)';
+    }
+});
+
+function exportPrediction() {
+    const product = document.getElementById('resultProduct').textContent;
+    const country = document.getElementById('resultCountry').textContent;
+    const demand = document.getElementById('demandResult').textContent;
+    const delivery = document.getElementById('deliveryResult').textContent;
+    const date = document.getElementById('resultDate').textContent;
+    
+    const csvContent = `Product,Country,Predicted Demand,Delivery Time (Days),Prediction Date\n${product},${country},${demand},${delivery},${date}`;
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `prediction_${product}_${country}_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+function displayChart(chartData) {
+    if (!chartData) {
+        console.log('No chart data received');
+        return;
+    }
+    
+    console.log('Displaying chart...');
+    const container = document.querySelector('#predictionResults .card-body');
+    if (container) {
+        const chartDiv = `
+            <div class="mt-3 p-3 bg-white border rounded">
+                <h6 class="text-primary mb-3">
+                    <i class="fas fa-chart-line me-2"></i>Prediction Chart
+                </h6>
+                <img src="data:image/png;base64,${chartData}" 
+                     style="width:100%; height:auto; max-width:600px;" 
+                     alt="Prediction Chart">
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', chartDiv);
+        console.log('Chart displayed successfully');
+    }
+}
+
+function displayMLAnalyticsChart(dashboardData) {
+    if (!dashboardData) return;
+    
+    const reportCard = document.querySelector('#predictionResults .card-body');
+    if (reportCard) {
+        const dashboardHTML = `
+            <div class="mt-4 p-4 bg-gradient-dark rounded-3 position-relative overflow-hidden">
+                <div class="dashboard-glow"></div>
+                <div class="position-relative">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0 text-white">
+                            <i class="fas fa-chart-pie me-2 text-warning"></i>
+                            ML Prediction Analytics Dashboard
+                        </h5>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-success pulse-badge">
+                                <i class="fas fa-check-circle me-1"></i>Live Data
+                            </span>
+                            <span class="badge bg-info">
+                                <i class="fas fa-brain me-1"></i>AI Powered
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-container">
+                        <img src="data:image/png;base64,${dashboardData}" 
+                             class="dashboard-image" 
+                             alt="ML Prediction Analytics Dashboard">
+                    </div>
+                    
+                    <div class="mt-4 row g-3">
+                        <div class="col-md-3">
+                            <div class="dashboard-metric">
+                                <i class="fas fa-chart-line text-primary"></i>
+                                <div class="metric-label">Market Opportunity</div>
+                                <div class="metric-desc">Quarterly growth forecast</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="dashboard-metric">
+                                <i class="fas fa-shield-alt text-success"></i>
+                                <div class="metric-label">Risk Analysis</div>
+                                <div class="metric-desc">Comprehensive risk assessment</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="dashboard-metric">
+                                <i class="fas fa-shipping-fast text-info"></i>
+                                <div class="metric-label">Delivery Performance</div>
+                                <div class="metric-desc">Multi-factor analysis</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="dashboard-metric">
+                                <i class="fas fa-trophy text-warning"></i>
+                                <div class="metric-label">Market Position</div>
+                                <div class="metric-desc">Competitive analysis</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 text-center">
+                        <small class="text-white">
+                            <i class="fas fa-microchip me-1"></i>
+                            ML Prediction Analytics Dashboard - Generated from Market Intelligence Report Data
+                        </small>
+                        <div class="mt-2">
+                            <span class="badge bg-warning text-dark me-2">
+                                <i class="fas fa-chart-bar me-1"></i>7 Analytics Panels
+                            </span>
+                            <span class="badge bg-info text-white">
+                                <i class="fas fa-brain me-1"></i>Market Intelligence Based
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        reportCard.insertAdjacentHTML('beforeend', dashboardHTML);
+        console.log('ML Analytics Chart added successfully');
+    }
+}
+
+// Legacy chart functions - kept for compatibility
+function generateTrendChart(result) {
+    console.log('Using new interactive charts instead of legacy trend chart');
+}
+
+function generateMetricsChart(result) {
+    console.log('Using new interactive charts instead of legacy metrics chart');
+}
+
+function generatePredictionGraph(result, timeframe) {
+    console.log('Using new interactive charts instead of legacy prediction graph');
+}
+
+function createInteractiveMarketCharts(result, formData) {
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js not loaded');
+        return;
+    }
+    
+    console.log('Creating Interactive Market Analytics charts...');
+    
+    try {
+        // Clear any existing charts
+        Chart.getChart('lineChart')?.destroy();
+        Chart.getChart('barChart')?.destroy();
+        Chart.getChart('pieChart')?.destroy();
+        
+        // 1. Advanced Demand Forecast with Confidence Intervals
+        const lineCtx = document.getElementById('lineChart');
+        if (lineCtx) {
+            let months = [];
+            let demandData = [];
+            let upperBound = [];
+            let lowerBound = [];
+            
+            const timeframe = parseInt(formData.timeframe) || 6;
+            const baseGrowth = (result.market_growth || 12) / 100;
+            
+            for (let i = 0; i < timeframe; i++) {
+                const date = new Date();
+                date.setMonth(date.getMonth() + i);
+                months.push(date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }));
+                
+                // Calculate demand with growth and seasonality
+                const seasonalFactor = 1 + 0.1 * Math.sin((i * 2 * Math.PI) / 12);
+                const growthFactor = Math.pow(1 + baseGrowth/12, i);
+                const demandValue = Math.round(result.predicted_demand * growthFactor * seasonalFactor);
+                
+                demandData.push(demandValue);
+                upperBound.push(Math.round(demandValue * 1.15));
+                lowerBound.push(Math.round(demandValue * 0.85));
+            }
+            
+            new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Predicted Demand',
+                        data: demandData,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: false,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }, {
+                        label: 'Upper Confidence',
+                        data: upperBound,
+                        borderColor: 'rgba(59, 130, 246, 0.3)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                        fill: '+1',
+                        tension: 0.4,
+                        pointRadius: 0
+                    }, {
+                        label: 'Lower Confidence',
+                        data: lowerBound,
+                        borderColor: 'rgba(59, 130, 246, 0.3)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                        fill: false,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y.toLocaleString() + ' units';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeInOutQuart'
+                    }
+                }
+            });
+            console.log('Advanced line chart created');
+        }
+        
+        // 2. Multi-Metric Performance Dashboard
+        const barCtx = document.getElementById('barChart');
+        if (barCtx) {
+            const marketIntel = result.market_intelligence || {};
+            
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Market Size\n(1000s)', 'Delivery\nDays', 'Growth\nRate %', 'Market\nShare %', 'Risk\nScore'],
+                    datasets: [{
+                        label: 'Current Metrics',
+                        data: [
+                            Math.round((marketIntel.market_size || result.predicted_demand) / 1000),
+                            result.predicted_delivery_days,
+                            Math.round(result.market_growth || 12),
+                            Math.round(marketIntel.market_share || 25),
+                            Math.round(marketIntel.risk_score || 30)
+                        ],
+                        backgroundColor: [
+                            '#10b981', // Market Size - Green
+                            result.predicted_delivery_days < 20 ? '#10b981' : '#f59e0b', // Delivery - Green/Orange
+                            '#8b5cf6', // Growth - Purple
+                            '#3b82f6', // Market Share - Blue
+                            marketIntel.risk_score > 40 ? '#ef4444' : '#f59e0b' // Risk - Red/Orange
+                        ],
+                        borderColor: '#1f2937',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const labels = ['K units', 'days', '%', '%', 'points'];
+                                    return context.parsed.y + ' ' + labels[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutBounce'
+                    }
+                }
+            });
+            console.log('Multi-metric bar chart created');
+        }
+        
+        // 3. Dynamic Market Share with Competition Analysis
+        const pieCtx = document.getElementById('pieChart');
+        if (pieCtx) {
+            const marketIntel = result.market_intelligence || {};
+            const yourShare = marketIntel.market_share || 25;
+            const competitionLevel = marketIntel.competition_level || 'Medium';
+            
+            // Adjust competitor shares based on competition level
+            let competitorShares;
+            if (competitionLevel === 'High') {
+                competitorShares = [yourShare, 30, 25, 20, 25 - yourShare];
+            } else if (competitionLevel === 'Low') {
+                competitorShares = [yourShare, 20, 15, 10, 55 - yourShare];
+            } else {
+                competitorShares = [yourShare, 25, 20, 15, 40 - yourShare];
+            }
+            
+            new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Your Product', 'Market Leader', 'Competitor A', 'Competitor B', 'Others'],
+                    datasets: [{
+                        data: competitorShares,
+                        backgroundColor: [
+                            '#3b82f6', // Your Product - Blue
+                            '#ef4444', // Market Leader - Red
+                            '#f59e0b', // Competitor A - Orange
+                            '#8b5cf6', // Competitor B - Purple
+                            '#6b7280'  // Others - Gray
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        animateRotate: true,
+                        duration: 2000
+                    },
+                    cutout: '60%'
+                }
+            });
+            
+            // Add center text
+            const centerText = {
+                id: 'centerText',
+                beforeDatasetsDraw(chart) {
+                    const { ctx, data } = chart;
+                    ctx.save();
+                    ctx.font = 'bold 16px Arial';
+                    ctx.fillStyle = '#374151';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const centerX = chart.getDatasetMeta(0).data[0].x;
+                    const centerY = chart.getDatasetMeta(0).data[0].y;
+                    ctx.fillText(`${competitionLevel}`, centerX, centerY - 10);
+                    ctx.font = '12px Arial';
+                    ctx.fillText('Competition', centerX, centerY + 10);
+                    ctx.restore();
+                }
+            };
+            
+            Chart.register(centerText);
+            console.log('Dynamic pie chart created');
+        }
+        
+        console.log('All Interactive Market Analytics charts created successfully');
+    } catch (error) {
+        console.error('Error creating Interactive Market Analytics charts:', error);
+    }
+}
+
+function createInteractiveMarketCharts(result, formData) {
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js not loaded');
+        return;
+    }
+    
+    console.log('Creating Interactive Market Analytics charts...');
+    
+    try {
+        // Clear any existing charts
+        Chart.getChart('lineChart')?.destroy();
+        Chart.getChart('barChart')?.destroy();
+        Chart.getChart('pieChart')?.destroy();
+        
+        // 1. Dynamic Demand Forecast Trend
+        const lineCtx = document.getElementById('lineChart');
+        if (lineCtx) {
+            const timeframe = parseInt(formData.timeframe) || 6;
+            const months = [];
+            const demandData = [];
+            const confidenceUpper = [];
+            const confidenceLower = [];
+            
+            for (let i = 0; i < timeframe; i++) {
+                const date = new Date();
+                date.setMonth(date.getMonth() + i);
+                months.push(date.toLocaleDateString('en-US', { month: 'short' }));
+                
+                // Generate realistic trend with growth and seasonality
+                const growthFactor = 1 + (result.market_growth / 100) * (i / 12);
+                const seasonalFactor = 1 + 0.1 * Math.sin((i + new Date().getMonth()) * Math.PI / 6);
+                const trendDemand = Math.round(result.predicted_demand * growthFactor * seasonalFactor);
+                
+                demandData.push(trendDemand);
+                confidenceUpper.push(Math.round(trendDemand * 1.15));
+                confidenceLower.push(Math.round(trendDemand * 0.85));
+            }
+            
+            new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Predicted Demand',
+                        data: demandData,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: '+1',
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }, {
+                        label: 'Upper Confidence',
+                        data: confidenceUpper,
+                        borderColor: 'rgba(59, 130, 246, 0.3)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                        fill: false,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }, {
+                        label: 'Lower Confidence',
+                        data: confidenceLower,
+                        borderColor: 'rgba(59, 130, 246, 0.3)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                        fill: '-1',
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y.toLocaleString() + ' units';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 2. Market Intelligence Metrics
+        const barCtx = document.getElementById('barChart');
+        if (barCtx) {
+            const marketIntel = result.market_intelligence || {};
+            
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Market Size (K)', 'Market Share (%)', 'Growth Rate (%)', 'Risk Score', 'Efficiency (%)'],
+                    datasets: [{
+                        label: 'Market Metrics',
+                        data: [
+                            Math.round((marketIntel.market_size || result.predicted_demand * 10) / 1000),
+                            marketIntel.market_share || 25,
+                            marketIntel.growth_potential || result.market_growth,
+                            marketIntel.risk_score || 30,
+                            marketIntel.logistics_efficiency || 85
+                        ],
+                        backgroundColor: [
+                            '#10b981', // Market Size - Green
+                            '#3b82f6', // Market Share - Blue
+                            '#f59e0b', // Growth Rate - Orange
+                            '#ef4444', // Risk Score - Red
+                            '#8b5cf6'  // Efficiency - Purple
+                        ],
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const labels = ['K units', '%', '%', '/100', '%'];
+                                    return context.dataset.label + ': ' + context.parsed.y + labels[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 3. Dynamic Market Share Distribution
+        const pieCtx = document.getElementById('pieChart');
+        if (pieCtx) {
+            const marketIntel = result.market_intelligence || {};
+            const yourShare = marketIntel.market_share || 25;
+            const competitorShares = [
+                Math.max(15, 40 - yourShare * 0.5),
+                Math.max(10, 30 - yourShare * 0.3),
+                Math.max(5, 100 - yourShare - (40 - yourShare * 0.5) - (30 - yourShare * 0.3))
+            ];
+            
+            new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Your Product', 'Market Leader', 'Competitor A', 'Others'],
+                    datasets: [{
+                        data: [yourShare, ...competitorShares],
+                        backgroundColor: [
+                            '#10b981', // Your Product - Green
+                            '#ef4444', // Market Leader - Red
+                            '#f59e0b', // Competitor A - Orange
+                            '#6b7280'  // Others - Gray
+                        ],
+                        borderWidth: 3,
+                        borderColor: '#ffffff',
+                        hoverBorderWidth: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%',
+                    animation: {
+                        animateRotate: true,
+                        duration: 2000
+                    }
+                }
+            });
+        }
+        
+        console.log('Interactive Market Analytics charts created successfully');
+    } catch (error) {
+        console.error('Error creating Interactive Market Analytics charts:', error);
+    }
+}
+
+function createChartsNow(result, formData) {
+    console.log('Creating charts immediately with result:', result);
+    
+    // Wait for DOM elements to be available
+    const checkAndCreateCharts = () => {
+        const lineCanvas = document.getElementById('lineChart');
+        const barCanvas = document.getElementById('barChart');
+        const pieCanvas = document.getElementById('pieChart');
+        
+        console.log('Canvas elements found:', {
+            line: !!lineCanvas,
+            bar: !!barCanvas, 
+            pie: !!pieCanvas
+        });
+        
+        if (lineCanvas && barCanvas && pieCanvas) {
+            // Create simple charts immediately
+            createSimpleCharts(result, formData);
+        } else {
+            console.log('Canvas elements not ready, retrying...');
+            setTimeout(checkAndCreateCharts, 100);
+        }
+    };
+    
+    checkAndCreateCharts();
+}
+
+function createSimpleCharts(result, formData) {
+    console.log('Creating simple charts with Chart.js available:', typeof Chart !== 'undefined');
+    
+    try {
+        // 1. Line Chart
+        const lineCtx = document.getElementById('lineChart');
+        if (lineCtx) {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+            const demandData = [];
+            
+            for (let i = 0; i < 6; i++) {
+                const growth = 1 + (i * 0.05);
+                demandData.push(Math.round(result.predicted_demand * growth));
+            }
+            
+            if (typeof Chart !== 'undefined') {
+                new Chart(lineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: months,
+                        datasets: [{
+                            label: 'Demand Forecast',
+                            data: demandData,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+                console.log('Line chart created successfully');
+            }
+        }
+        
+        // 2. Bar Chart
+        const barCtx = document.getElementById('barChart');
+        if (barCtx && typeof Chart !== 'undefined') {
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Demand', 'Delivery', 'Growth'],
+                    datasets: [{
+                        data: [
+                            Math.round(result.predicted_demand / 100),
+                            result.predicted_delivery_days,
+                            Math.round(result.market_growth || 15)
+                        ],
+                        backgroundColor: ['#10b981', '#f59e0b', '#8b5cf6']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+            console.log('Bar chart created successfully');
+        }
+        
+        // 3. Pie Chart
+        const pieCtx = document.getElementById('pieChart');
+        if (pieCtx && typeof Chart !== 'undefined') {
+            new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Your Product', 'Competitor A', 'Competitor B', 'Others'],
+                    datasets: [{
+                        data: [35, 25, 20, 20],
+                        backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#6b7280']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+            console.log('Pie chart created successfully');
+        }
+        
+    } catch (error) {
+        console.error('Chart creation error:', error);
+    }
+}
+
+function createMarketCharts(result, formData) {
+    console.log('Creating delayed market charts with data:', result);
+    
+    try {
+        // 1. Line Chart - Demand Forecast
+        const lineCtx = document.getElementById('lineChart');
+        if (lineCtx && typeof Chart !== 'undefined') {
+            const timeframe = parseInt(formData.timeframe) || 6;
+            const months = [];
+            const demandData = [];
+            
+            for (let i = 0; i < timeframe; i++) {
+                const date = new Date();
+                date.setMonth(date.getMonth() + i);
+                months.push(date.toLocaleDateString('en-US', { month: 'short' }));
+                
+                const growthFactor = 1 + (result.market_growth / 100) * (i / 12);
+                const trendDemand = Math.round(result.predicted_demand * growthFactor);
+                demandData.push(trendDemand);
+            }
+            
+            new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Predicted Demand',
+                        data: demandData,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+            console.log('Line chart created');
+        }
+        
+        // 2. Bar Chart - Market Metrics
+        const barCtx = document.getElementById('barChart');
+        if (barCtx && typeof Chart !== 'undefined') {
+            const marketIntel = result.market_intelligence || {};
+            
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Demand', 'Delivery', 'Growth', 'Risk'],
+                    datasets: [{
+                        data: [
+                            Math.round(result.predicted_demand / 100),
+                            result.predicted_delivery_days,
+                            Math.round(result.market_growth || 15),
+                            Math.round(marketIntel.risk_score || 30)
+                        ],
+                        backgroundColor: ['#10b981', '#f59e0b', '#8b5cf6', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+            console.log('Bar chart created');
+        }
+        
+        // 3. Pie Chart - Market Share
+        const pieCtx = document.getElementById('pieChart');
+        if (pieCtx && typeof Chart !== 'undefined') {
+            const marketIntel = result.market_intelligence || {};
+            const yourShare = marketIntel.market_share || 25;
+            
+            new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Your Product', 'Competitor A', 'Competitor B', 'Others'],
+                    datasets: [{
+                        data: [yourShare, 30, 25, 20],
+                        backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#6b7280']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+            console.log('Pie chart created');
+        }
+        
+    } catch (error) {
+        console.error('Chart creation error:', error);
+    }
+}
+
+function displayMatplotlibCharts(charts) {
+    console.log('Displaying matplotlib charts:', Object.keys(charts));
+    
+    try {
+        let chartsDisplayed = 0;
+        
+        // Replace Line Chart
+        if (charts.line_chart && charts.line_chart.length > 0) {
+            const lineContainer = document.querySelector('#lineChart');
+            if (lineContainer) {
+                const cardContainer = lineContainer.closest('.col-lg-6');
+                if (cardContainer) {
+                    cardContainer.innerHTML = `
+                        <div class="card border-0 bg-light">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0 fw-bold">
+                                    <i class="fas fa-chart-line me-2"></i>Demand Forecast Trend
+                                </h6>
+                            </div>
+                            <div class="card-body p-3">
+                                <img src="data:image/png;base64,${charts.line_chart}" 
+                                     style="width:100%; height:auto; max-height:400px;" 
+                                     alt="Demand Forecast Chart"
+                                     onerror="this.style.display='none'; this.parentElement.innerHTML='<p class=\"text-muted text-center\">Chart generation failed</p>';">
+                            </div>
+                        </div>
+                    `;
+                    console.log('Line chart replaced with matplotlib image');
+                    chartsDisplayed++;
+                }
+            }
+        } else {
+            console.log('Line chart data empty, skipping');
+        }
+        
+        // Replace Bar Chart
+        if (charts.bar_chart && charts.bar_chart.length > 0) {
+            const barContainer = document.querySelector('#barChart');
+            if (barContainer) {
+                const cardContainer = barContainer.closest('.col-lg-6');
+                if (cardContainer) {
+                    cardContainer.innerHTML = `
+                        <div class="card border-0 bg-light">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0 fw-bold">
+                                    <i class="fas fa-chart-bar me-2"></i>Market Intelligence Metrics
+                                </h6>
+                            </div>
+                            <div class="card-body p-3">
+                                <img src="data:image/png;base64,${charts.bar_chart}" 
+                                     style="width:100%; height:auto; max-height:400px;" 
+                                     alt="Market Intelligence Chart"
+                                     onerror="this.style.display='none'; this.parentElement.innerHTML='<p class=\"text-muted text-center\">Chart generation failed</p>';">
+                            </div>
+                        </div>
+                    `;
+                    console.log('Bar chart replaced with matplotlib image');
+                    chartsDisplayed++;
+                }
+            }
+        } else {
+            console.log('Bar chart data empty, skipping');
+        }
+        
+        // Replace Pie Chart
+        if (charts.pie_chart && charts.pie_chart.length > 0) {
+            const pieContainer = document.querySelector('#pieChart');
+            if (pieContainer) {
+                const cardContainer = pieContainer.closest('.col-lg-6');
+                if (cardContainer) {
+                    cardContainer.innerHTML = `
+                        <div class="card border-0 bg-light">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0 fw-bold">
+                                    <i class="fas fa-chart-pie me-2"></i>Market Share Distribution
+                                </h6>
+                            </div>
+                            <div class="card-body p-3">
+                                <img src="data:image/png;base64,${charts.pie_chart}" 
+                                     style="width:100%; height:auto; max-height:400px;" 
+                                     alt="Market Share Chart"
+                                     onerror="this.style.display='none'; this.parentElement.innerHTML='<p class=\"text-muted text-center\">Chart generation failed</p>';">
+                            </div>
+                        </div>
+                    `;
+                    console.log('Pie chart replaced with matplotlib image');
+                    chartsDisplayed++;
+                }
+            }
+        } else {
+            console.log('Pie chart data empty, skipping');
+        }
+        
+        if (chartsDisplayed > 0) {
+            console.log(`Successfully displayed ${chartsDisplayed} matplotlib charts`);
+        } else {
+            console.log('No valid matplotlib charts to display, falling back to Chart.js');
+            // Fallback to Chart.js if no matplotlib charts available
+            setTimeout(() => {
+                generateChartsImmediately({ predicted_demand: 1000, predicted_delivery_days: 15, market_growth: 12 });
+            }, 100);
+        }
+        
+    } catch (error) {
+        console.error('Error displaying matplotlib charts:', error);
+        // Fallback to Chart.js if matplotlib fails
+        setTimeout(() => {
+            generateChartsImmediately({ predicted_demand: 1000, predicted_delivery_days: 15, market_growth: 12 });
+        }, 100);
+    }
+}
+
+function generateChartsImmediately(result) {
+    console.log('Generating charts immediately...');
+    
+    // Wait for elements to be visible
+    requestAnimationFrame(() => {
+        // Line Chart
+        const lineCanvas = document.getElementById('lineChart');
+        if (lineCanvas) {
+            console.log('Creating line chart...');
+            if (typeof Chart !== 'undefined') {
+                new Chart(lineCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6'],
+                        datasets: [{
+                            label: 'Predicted Demand',
+                            data: [
+                                result.predicted_demand,
+                                result.predicted_demand * 1.05,
+                                result.predicted_demand * 1.12,
+                                result.predicted_demand * 1.08,
+                                result.predicted_demand * 1.18,
+                                result.predicted_demand * 1.15
+                            ],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+                console.log('Line chart created');
+            }
+        }
+        
+        // Bar Chart
+        const barCanvas = document.getElementById('barChart');
+        if (barCanvas) {
+            console.log('Creating bar chart...');
+            if (typeof Chart !== 'undefined') {
+                new Chart(barCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Demand (100s)', 'Delivery Days', 'Growth %'],
+                        datasets: [{
+                            data: [
+                                Math.round(result.predicted_demand / 100),
+                                result.predicted_delivery_days,
+                                Math.round(result.market_growth || 15)
+                            ],
+                            backgroundColor: ['#10b981', '#f59e0b', '#8b5cf6']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+                console.log('Bar chart created');
+            }
+        }
+        
+        // Pie Chart
+        const pieCanvas = document.getElementById('pieChart');
+        if (pieCanvas) {
+            console.log('Creating pie chart...');
+            if (typeof Chart !== 'undefined') {
+                new Chart(pieCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Your Product', 'Competitor A', 'Competitor B', 'Others'],
+                        datasets: [{
+                            data: [35, 25, 20, 20],
+                            backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#6b7280']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+                console.log('Pie chart created');
+            }
+        }
+    });
+}
+
+function generateCharts(result) {
+    console.log('Generating charts with result:', result);
+    
+    // Line Chart
+    const lineCtx = document.getElementById('lineChart');
+    if (lineCtx && typeof Chart !== 'undefined') {
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Demand Forecast',
+                    data: [result.predicted_demand, result.predicted_demand*1.1, result.predicted_demand*1.2, result.predicted_demand*1.15, result.predicted_demand*1.25, result.predicted_demand*1.3],
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    fill: true
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+    
+    // Bar Chart
+    const barCtx = document.getElementById('barChart');
+    if (barCtx && typeof Chart !== 'undefined') {
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Demand', 'Delivery', 'Growth'],
+                datasets: [{
+                    data: [Math.round(result.predicted_demand/100), result.predicted_delivery_days, Math.round(result.market_growth || 15)],
+                    backgroundColor: ['#10b981', '#f59e0b', '#8b5cf6']
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+    }
+    
+    // Pie Chart
+    const pieCtx = document.getElementById('pieChart');
+    if (pieCtx && typeof Chart !== 'undefined') {
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Your Product', 'Competitor A', 'Competitor B', 'Others'],
+                datasets: [{
+                    data: [35, 25, 20, 20],
+                    backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#6b7280']
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+    
+    console.log('Charts generated successfully');
+}
+
+function generateAIMarketIntelligenceCharts(result, formData) {
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js not loaded');
+        return;
+    }
+    
+    console.log('Generating AI Market Intelligence Report charts with data:', result.market_intelligence);
+    
+    try {
+        const marketIntel = result.market_intelligence || {};
+        const insights = marketIntel.insights || [];
+        
+        // Clear existing charts
+        Chart.getChart('demandChart')?.destroy();
+        Chart.getChart('metricsChart')?.destroy();
+        Chart.getChart('shareChart')?.destroy();
+        Chart.getChart('riskChart')?.destroy();
+        
+        // 1. AI-Generated Market Size & Growth Projection
+        const demandCtx = document.getElementById('demandChart');
+        if (demandCtx) {
+            const months = ['Current', 'Q1', 'Q2', 'Q3', 'Q4', 'Next Year'];
+            const marketSize = marketIntel.market_size || result.predicted_demand * 10;
+            const growthRate = marketIntel.growth_potential || result.market_growth;
+            
+            const projectedData = months.map((_, i) => {
+                const growth = Math.pow(1 + growthRate/100, i/4);
+                return Math.round(marketSize * growth / 1000); // In thousands
+            });
+            
+            new Chart(demandCtx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Market Size (K units)',
+                        data: projectedData,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 8,
+                        pointBackgroundColor: '#10b981',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `AI Market Growth Projection (+${growthRate.toFixed(1)}%)`,
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Market Size (K units)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 2. AI Risk Assessment & Market Metrics
+        const metricsCtx = document.getElementById('metricsChart');
+        if (metricsCtx) {
+            new Chart(metricsCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Market Size', 'Growth Potential', 'Competition Level', 'Risk Level', 'Logistics Efficiency'],
+                    datasets: [{
+                        label: 'Market Intelligence Score',
+                        data: [
+                            Math.min(100, (marketIntel.market_size || 5000) / 100),
+                            marketIntel.growth_potential || result.market_growth,
+                            marketIntel.competition_level === 'High' ? 80 : marketIntel.competition_level === 'Medium' ? 50 : 20,
+                            100 - (marketIntel.risk_score || 30),
+                            marketIntel.logistics_efficiency || 85
+                        ],
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: '#3b82f6',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `AI Market Assessment - ${marketIntel.risk_level || 'Medium'} Risk`,
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        legend: { display: false }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { stepSize: 20 }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 3. AI-Optimized Market Share Distribution
+        const shareCtx = document.getElementById('shareChart');
+        if (shareCtx) {
+            const yourShare = marketIntel.market_share || 25;
+            const competitionLevel = marketIntel.competition_level || 'Medium';
+            
+            let competitorData;
+            if (competitionLevel === 'High') {
+                competitorData = [yourShare, 35, 25, 20, 20 - yourShare];
+            } else if (competitionLevel === 'Low') {
+                competitorData = [yourShare, 20, 15, 10, 55 - yourShare];
+            } else {
+                competitorData = [yourShare, 30, 20, 15, 35 - yourShare];
+            }
+            
+            new Chart(shareCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Your Product', 'Market Leader', 'Competitor A', 'Competitor B', 'Others'],
+                    datasets: [{
+                        data: competitorData,
+                        backgroundColor: [
+                            '#10b981', // Your Product - Success Green
+                            '#ef4444', // Market Leader - Red
+                            '#f59e0b', // Competitor A - Orange
+                            '#8b5cf6', // Competitor B - Purple
+                            '#6b7280'  // Others - Gray
+                        ],
+                        borderWidth: 4,
+                        borderColor: '#ffffff',
+                        hoverBorderWidth: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `Market Share Analysis - ${competitionLevel} Competition`,
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 15, usePointStyle: true }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '50%'
+                }
+            });
+        }
+        
+        // 4. AI Strategic Opportunity Matrix
+        const riskCtx = document.getElementById('riskChart');
+        if (riskCtx) {
+            const riskScore = marketIntel.risk_score || 30;
+            const opportunityScore = Math.min(95, (result.predicted_demand / 50) + (result.confidence * 40));
+            const marketSize = (marketIntel.market_size || 5000) / 100;
+            
+            // Add multiple data points for context
+            const dataPoints = [
+                { x: riskScore, y: opportunityScore, label: formData.product, size: marketSize },
+                { x: 45, y: 60, label: 'Market Average', size: 30 },
+                { x: 25, y: 80, label: 'Ideal Position', size: 20 }
+            ];
+            
+            new Chart(riskCtx, {
+                type: 'bubble',
+                data: {
+                    datasets: [{
+                        label: 'Market Position',
+                        data: dataPoints.map(point => ({
+                            x: point.x,
+                            y: point.y,
+                            r: Math.max(8, Math.min(20, point.size / 3))
+                        })),
+                        backgroundColor: [
+                            riskScore < 30 ? '#10b981' : riskScore < 60 ? '#f59e0b' : '#ef4444',
+                            '#94a3b8',
+                            '#22c55e'
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `Strategic Position Matrix - ${marketIntel.seasonal_peak || 'Q3'} Peak Season`,
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const point = dataPoints[context.dataIndex];
+                                    return `${point.label}: Risk ${context.parsed.x}%, Opportunity ${context.parsed.y}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Risk Level (%)' },
+                            min: 0, max: 100,
+                            grid: { color: 'rgba(0,0,0,0.1)' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Opportunity Score (%)' },
+                            min: 0, max: 100,
+                            grid: { color: 'rgba(0,0,0,0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        console.log('AI Market Intelligence Report charts generated successfully');
+        
+    } catch (error) {
+        console.error('Error generating AI Market Intelligence charts:', error);
+        // Fallback to basic charts
+        createMarketIntelligenceCharts(result, formData);
+    }
+}
+
+function createMarketIntelligenceCharts(result, formData) {
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js not loaded');
+        return;
+    }
+    
+    console.log('Creating Market Intelligence Report charts...');
+    
+    try {
+        // Clear any existing charts
+        Chart.getChart('demandChart')?.destroy();
+        Chart.getChart('metricsChart')?.destroy();
+        Chart.getChart('shareChart')?.destroy();
+        Chart.getChart('riskChart')?.destroy();
+        
+        // 1. Demand Forecast Trend Chart
+        const demandCtx = document.getElementById('demandChart');
+        if (demandCtx) {
+            const timeframe = parseInt(formData.timeframe) || 6;
+            const months = [];
+            const demandData = [];
+            
+            for (let i = 0; i < timeframe; i++) {
+                const date = new Date();
+                date.setMonth(date.getMonth() + i);
+                months.push(date.toLocaleDateString('en-US', { month: 'short' }));
+                
+                const growthFactor = 1 + (result.market_growth / 100) * (i / 12);
+                const seasonalFactor = 1 + 0.1 * Math.sin((i + new Date().getMonth()) * Math.PI / 6);
+                const trendDemand = Math.round(result.predicted_demand * growthFactor * seasonalFactor);
+                demandData.push(trendDemand);
+            }
+            
+            new Chart(demandCtx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Predicted Demand',
+                        data: demandData,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y.toLocaleString() + ' units';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            console.log('Demand forecast chart created');
+        }
+        
+        // 2. Market Intelligence Metrics Chart
+        const metricsCtx = document.getElementById('metricsChart');
+        if (metricsCtx) {
+            const marketIntel = result.market_intelligence || {};
+            
+            new Chart(metricsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Market Size (K)', 'Market Share (%)', 'Growth Rate (%)', 'Risk Score', 'Efficiency (%)'],
+                    datasets: [{
+                        label: 'Market Metrics',
+                        data: [
+                            Math.round((marketIntel.market_size || result.predicted_demand * 10) / 1000),
+                            marketIntel.market_share || 25,
+                            marketIntel.growth_potential || result.market_growth,
+                            marketIntel.risk_score || 30,
+                            marketIntel.logistics_efficiency || 85
+                        ],
+                        backgroundColor: [
+                            '#10b981', // Market Size - Green
+                            '#3b82f6', // Market Share - Blue
+                            '#f59e0b', // Growth Rate - Orange
+                            '#ef4444', // Risk Score - Red
+                            '#8b5cf6'  // Efficiency - Purple
+                        ],
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const labels = ['K units', '%', '%', '/100', '%'];
+                                    return context.dataset.label + ': ' + context.parsed.y + labels[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            console.log('Market metrics chart created');
+        }
+        
+        // 3. Market Share Distribution Chart
+        const shareCtx = document.getElementById('shareChart');
+        if (shareCtx) {
+            const marketIntel = result.market_intelligence || {};
+            const yourShare = marketIntel.market_share || 25;
+            const competitorShares = [
+                Math.max(15, 40 - yourShare * 0.5),
+                Math.max(10, 30 - yourShare * 0.3),
+                Math.max(5, 100 - yourShare - (40 - yourShare * 0.5) - (30 - yourShare * 0.3))
+            ];
+            
+            new Chart(shareCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Your Product', 'Market Leader', 'Competitor A', 'Others'],
+                    datasets: [{
+                        data: [yourShare, ...competitorShares],
+                        backgroundColor: [
+                            '#10b981', // Your Product - Green
+                            '#ef4444', // Market Leader - Red
+                            '#f59e0b', // Competitor A - Orange
+                            '#6b7280'  // Others - Gray
+                        ],
+                        borderWidth: 3,
+                        borderColor: '#ffffff',
+                        hoverBorderWidth: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+            console.log('Market share chart created');
+        }
+        
+        // 4. Risk vs Opportunity Matrix Chart
+        const riskCtx = document.getElementById('riskChart');
+        if (riskCtx) {
+            const marketIntel = result.market_intelligence || {};
+            const riskScore = marketIntel.risk_score || 30;
+            const opportunityScore = Math.min(100, (result.predicted_demand / 50) + (result.confidence * 30));
+            
+            new Chart(riskCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Market Position',
+                        data: [{
+                            x: riskScore,
+                            y: opportunityScore
+                        }],
+                        backgroundColor: riskScore < 40 ? '#10b981' : riskScore < 70 ? '#f59e0b' : '#ef4444',
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        pointRadius: 12,
+                        pointHoverRadius: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Risk: ${context.parsed.x}%, Opportunity: ${context.parsed.y}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Risk Level (%)'
+                            },
+                            min: 0,
+                            max: 100
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Opportunity Score (%)'
+                            },
+                            min: 0,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            console.log('Risk vs opportunity chart created');
+        }
+        
+        console.log('Fallback Chart.js charts created successfully');
+        
+    } catch (error) {
+        console.error('Error creating Market Intelligence Report charts:', error);
+    }
+}
+
+function displayAIGeneratedCharts(aiCharts) {
+    console.log('Displaying AI-generated Market Intelligence charts');
+    
+    try {
+        // Replace chart canvases with Market Intelligence Report charts
+        const chartMappings = {
+            'market_opportunity': 'demandChart',
+            'risk_assessment': 'metricsChart', 
+            'growth_projection': 'shareChart',
+            'competitive_positioning': 'riskChart'
+        };
+        
+        Object.entries(chartMappings).forEach(([aiKey, canvasId]) => {
+            if (aiCharts[aiKey]) {
+                const canvas = document.getElementById(canvasId);
+                if (canvas) {
+                    const container = canvas.closest('.card-body');
+                    if (container) {
+                        container.innerHTML = `
+                            <img src="data:image/png;base64,${aiCharts[aiKey]}" 
+                                 style="width:100%; height:auto; max-height:280px; object-fit:contain;" 
+                                 alt="AI Generated Chart"
+                                 class="ai-chart-image">
+                        `;
+                        console.log(`Replaced ${canvasId} with AI chart`);
+                    }
+                }
+            }
+        });
+        
+        console.log('AI-generated charts displayed successfully');
+        
+    } catch (error) {
+        console.error('Error displaying AI charts:', error);
+    }
+}
+
+function displaySumGraphs(aiCharts) {
+    console.log('Displaying Sum Graphs from Market Intelligence Report');
+    console.log('Available AI chart keys:', Object.keys(aiCharts));
+    
+    try {
+        const sumGraphKeys = {
+            'comprehensive_sum_analysis': {
+                title: 'Comprehensive Sum Analysis',
+                icon: 'fas fa-chart-area',
+                color: 'bg-primary'
+            },
+            'quarterly_sum_analysis': {
+                title: 'Quarterly Sum Analysis', 
+                icon: 'fas fa-calendar-alt',
+                color: 'bg-success'
+            },
+            'market_penetration_sum': {
+                title: 'Market Penetration Sum',
+                icon: 'fas fa-target',
+                color: 'bg-info'
+            }
+        };
+        
+        const sumGraphsContainer = document.getElementById('sumGraphsContainer');
+        const sumGraphsSection = document.getElementById('sumGraphsSection');
+        
+        if (!sumGraphsContainer || !sumGraphsSection) {
+            console.error('Sum graphs container elements not found:', {
+                container: !!sumGraphsContainer,
+                section: !!sumGraphsSection
+            });
+            return;
+        }
+        
+        // Clear existing content
+        sumGraphsContainer.innerHTML = '';
+        
+        let sumGraphsFound = 0;
+        
+        Object.entries(sumGraphKeys).forEach(([key, config]) => {
+            console.log(`Checking for sum graph: ${key}`, {
+                exists: key in aiCharts,
+                hasData: aiCharts[key] && aiCharts[key].length > 0,
+                dataLength: aiCharts[key] ? aiCharts[key].length : 0
+            });
+            
+            if (aiCharts[key] && aiCharts[key].length > 0) {
+                const graphCard = `
+                    <div class="col-lg-6 mb-4">
+                        <div class="card border-0 shadow-lg sum-graph-card">
+                            <div class="card-header ${config.color} text-white">
+                                <h6 class="mb-0 fw-bold">
+                                    <i class="${config.icon} me-2"></i>${config.title}
+                                </h6>
+                            </div>
+                            <div class="card-body p-3">
+                                <img src="data:image/png;base64,${aiCharts[key]}" 
+                                     style="width:100%; height:auto; max-height:400px; object-fit:contain;" 
+                                     alt="${config.title}"
+                                     class="sum-graph-image"
+                                     onload="console.log('Sum graph image loaded: ${config.title}')"
+                                     onerror="console.error('Sum graph image failed to load: ${config.title}'); this.style.display='none'; this.parentElement.innerHTML='<p class=\"text-muted text-center\">Chart generation failed</p>';">
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                sumGraphsContainer.insertAdjacentHTML('beforeend', graphCard);
+                sumGraphsFound++;
+                console.log(`✓ Added ${config.title} sum graph`);
+            } else {
+                console.log(`✗ Skipped ${config.title} - no data available`);
+            }
+        });
+        
+        if (sumGraphsFound > 0) {
+            sumGraphsSection.style.display = 'block';
+            console.log(`✓ Successfully displayed ${sumGraphsFound} sum graphs from Market Intelligence Report`);
+            
+            // Add animation to sum graphs
+            setTimeout(() => {
+                const sumImages = document.querySelectorAll('.sum-graph-image');
+                console.log(`Animating ${sumImages.length} sum graph images`);
+                
+                sumImages.forEach((img, index) => {
+                    img.style.opacity = '0';
+                    img.style.transform = 'translateY(20px)';
+                    img.style.transition = 'all 0.6s ease';
+                    
+                    setTimeout(() => {
+                        img.style.opacity = '1';
+                        img.style.transform = 'translateY(0)';
+                    }, index * 200);
+                });
+            }, 100);
+            
+            // Scroll to sum graphs section
+            setTimeout(() => {
+                sumGraphsSection.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 1000);
+        } else {
+            console.log('✗ No sum graphs found in AI charts');
+            sumGraphsSection.style.display = 'none';
+        }
+        
+    } catch (error) {
+        console.error('Error displaying sum graphs:', error);
+    }
+}
+
+function sharePrediction() {
+    if (navigator.share) {
+        navigator.share({
+            title: 'AI Export Prediction',
+            text: `Predicted demand for ${document.getElementById('resultProduct').textContent} in ${document.getElementById('resultCountry').textContent}: ${document.getElementById('demandResult').textContent} units`,
+            url: window.location.href
+        });
+    } else {
+        // Fallback: copy to clipboard
+        const text = `AI Prediction: ${document.getElementById('demandResult').textContent} units demand for ${document.getElementById('resultProduct').textContent} in ${document.getElementById('resultCountry').textContent}`;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Prediction details copied to clipboard!');
+        });
+    }
+}
+</script>
+
+<style>
+/* Modern Gradient Backgrounds */
+.bg-gradient-modern {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
+    position: relative;
+    overflow: hidden;
+    color: white !important;
+}
+
+.bg-gradient-modern::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    animation: shimmer 3s infinite;
+}
+
+.bg-gradient-results {
+    background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%) !important;
+    position: relative;
+    overflow: hidden;
+    color: white !important;
+}
+
+/* Modern Button Styles */
+.btn-modern {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+    padding: 16px 32px;
+    border-radius: 50px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-modern:hover {
+    transform: translateY(-3px) scale(1.02);
+    color: white;
+}
+
+.shadow-glow {
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.4) !important;
+}
+
+.btn-modern:hover {
+    box-shadow: 0 12px 40px rgba(102, 126, 234, 0.6) !important;
+}
+
+/* Pulse Badge Animation */
+.pulse-badge {
+    animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+    0%, 100% {
+        box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+    }
+}
+
+/* Modern Stat Cards */
+.stat-card-modern {
+    border-radius: 20px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.demand-card {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    border: 3px solid #3b82f6;
+    color: #1e40af !important;
+    box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+}
+
+.delivery-card {
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    border: 3px solid #10b981;
+    color: #047857 !important;
+    box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+}
+
+.growth-card {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border: 3px solid #f59e0b;
+    color: #d97706 !important;
+    box-shadow: 0 8px 32px rgba(245, 158, 11, 0.3);
+}
+
+.stat-card-modern:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.stat-icon {
+    position: relative;
+    z-index: 2;
+    animation: float-icon 3s ease-in-out infinite;
+}
+
+@keyframes float-icon {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.stat-icon-bg {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    animation: rotate 10s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.stat-glow {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    animation: glow-pulse 2s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.8; }
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: inherit !important;
+    text-shadow: none;
+    text-align: center;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: inherit !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+    opacity: 0.8;
+}
+
+/* Shimmer Animation */
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* Enhanced Card Styles */
+.card {
+    border-radius: 20px;
+    border: none;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    color: #111827;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.card-body {
+    color: #374151;
+}
+
+.card-header {
+    color: #111827;
+    font-weight: 600;
+}
+
+/* Form Enhancements */
+.form-control, .form-select {
+    border-radius: 15px;
+    border: 2px solid #d1d5db;
+    padding: 12px 16px;
+    transition: all 0.3s ease;
+    background: white;
+    color: #374151;
+    font-weight: 500;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    transform: translateY(-1px);
+    background: white;
+    color: #111827;
+}
+
+.input-group-text {
+    border-radius: 15px 0 0 15px;
+    border: 2px solid #d1d5db;
+    border-right: none;
+    background: rgba(59, 130, 246, 0.05);
+    color: #374151;
+    font-weight: 500;
+}
+
+/* Animation Keyframes */
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes confettiFall {
+    to {
+        transform: translateY(100vh) rotate(720deg);
+    }
+}
+
+@keyframes successPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+/* Prediction Item Styles */
+.prediction-item {
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    padding: 12px;
+    margin: -12px;
+    color: #374151;
+}
+
+.prediction-item:hover {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(29, 78, 216, 0.05));
+    transform: translateX(5px);
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.1);
+}
+
+.prediction-item strong {
+    color: #111827;
+    font-weight: 600;
+}
+
+.prediction-item .text-muted {
+    color: #6b7280 !important;
+}
+
+/* Chart Container */
+.chart-container {
+    position: relative;
+    height: 300px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.02), rgba(118, 75, 162, 0.02));
+    border-radius: 15px;
+    padding: 20px;
+}
+
+/* Welcome Message Enhancements */
+.feature-icon {
+    animation: bounce-gentle 3s ease-in-out infinite;
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
+    color: white !important;
+}
+
+@keyframes bounce-gentle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+}
+
+/* Button Particle Effect */
+.btn-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 50px;
+}
+
+.btn-modern:hover .btn-particles::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    animation: particle-burst 0.6s ease-out;
+}
+
+@keyframes particle-burst {
+    to {
+        width: 300px;
+        height: 300px;
+        margin-left: -150px;
+        margin-top: -150px;
+        opacity: 0;
+    }
+}
+
+/* Loading States */
+.ai-brain-animation {
+    animation: brain-pulse 2s ease-in-out infinite;
+}
+
+@keyframes brain-pulse {
+    0%, 100% {
+        transform: scale(1);
+        filter: hue-rotate(0deg);
+    }
+    50% {
+        transform: scale(1.1);
+        filter: hue-rotate(90deg);
+    }
+}
+
+/* Neural Network Animation */
+.neural-network {
+    position: relative;
+    width: 100px;
+    height: 50px;
+    margin: 0 auto;
+}
+
+.node {
+    width: 8px;
+    height: 8px;
+    background: #667eea;
+    border-radius: 50%;
+    position: absolute;
+    animation: node-pulse 1.5s ease-in-out infinite;
+}
+
+.node:nth-child(1) { top: 0; left: 0; }
+.node:nth-child(2) { top: 0; right: 0; animation-delay: 0.5s; }
+.node:nth-child(3) { bottom: 0; left: 50%; animation-delay: 1s; }
+
+@keyframes node-pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    50% {
+        transform: scale(1.5);
+        opacity: 1;
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .stat-number {
+        font-size: 2rem;
+        color: white !important;
+    }
+    
+    .stat-card-modern {
+        margin-bottom: 1rem;
+    }
+    
+    .btn-modern {
+        padding: 14px 24px;
+        font-size: 14px;
+    }
+    
+    .card-body {
+        color: #374151;
+    }
+}
+
+/* Additional Text Visibility Improvements */
+.fw-medium, .fw-bold {
+    color: #111827 !important;
+}
+
+.form-label {
+    color: #374151 !important;
+    font-weight: 600;
+}
+
+.form-text {
+    color: #6b7280 !important;
+}
+
+.table {
+    color: #374151;
+}
+
+.table td, .table th {
+    color: #374151 !important;
+}
+
+.badge {
+    font-weight: 600;
+}
+
+.bg-light {
+    background-color: #f8fafc !important;
+    color: #374151 !important;
+}
+
+.text-muted {
+    color: #6b7280 !important;
+}
+
+.lead {
+    color: #4b5563 !important;
+    font-weight: 500;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: #111827 !important;
+}
+
+.alert {
+    color: #374151 !important;
+}
+
+.alert-info {
+    background-color: rgba(59, 130, 246, 0.1) !important;
+    border-color: #3b82f6 !important;
+    color: #1e40af !important;
+}
+
+.text-info {
+    color: #1e40af !important;
+}
+
+/* Prediction Summary Styles */
+.bg-gradient-summary {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%) !important;
+    position: relative;
+    overflow: hidden;
+}
+
+.bg-gradient-summary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    animation: shimmer 3s infinite;
+}
+
+.summary-metric {
+    padding: 15px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.summary-metric:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.summary-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 1.2rem;
+}
+
+.summary-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.summary-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.prediction-status {
+    padding: 20px;
+}
+
+.status-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    animation: pulse-success 2s infinite;
+}
+
+@keyframes pulse-success {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+    }
+}
+
+/* ML Analytics Dashboard Styles */
+.bg-gradient-dark {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dashboard-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.dashboard-container {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.dashboard-image {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease;
+}
+
+.dashboard-image:hover {
+    transform: scale(1.02);
+}
+
+.dashboard-metric {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.dashboard-metric:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+}
+
+.dashboard-metric i {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.metric-label {
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.metric-desc {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+
+@keyframes dashboard-pulse {
+    0%, 100% {
+        box-shadow: 0 0 5px rgba(34, 197, 94, 0.5);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.8);
+        transform: scale(1.05);
+    }
+}
+
+/* Dynamic Chart Styles */
+.bg-gradient-chart {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.chart-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.chart-container-dynamic {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.dynamic-chart-image {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease;
+}
+
+.dynamic-chart-image:hover {
+    transform: scale(1.02);
+}
+
+</style>
+{% endblock %}

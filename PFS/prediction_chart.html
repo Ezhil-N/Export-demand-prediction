@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div style="width: 800px; margin: 20px auto;">
+        <canvas id="predictionChart"></canvas>
+    </div>
+    
+    <script>
+        const ctx = document.getElementById('predictionChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Actual',
+                    data: [120, 135, 150, 140, 165, null],
+                    borderColor: '#3b82f6',
+                    fill: false
+                }, {
+                    label: 'Predicted',
+                    data: [null, null, null, null, 165, 180],
+                    borderColor: '#ef4444',
+                    borderDash: [5, 5],
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

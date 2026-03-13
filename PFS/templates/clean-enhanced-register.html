@@ -1,0 +1,227 @@
+{% extends "clean-enhanced-base.html" %}
+
+{% block title %}Create Account - AI Export Prediction System{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 120px;">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card border-0 shadow-soft">
+                <div class="card-body p-5">
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <div class="feature-icon bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="fas fa-user-plus fa-2x text-success"></i>
+                        </div>
+                        <h2 class="fw-bold text-gradient mb-2">Create Your Account</h2>
+                        <p class="text-muted">Join thousands of exporters using AI for smarter decisions</p>
+                    </div>
+
+                    <!-- Registration Form -->
+                    <form method="POST" id="registerForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label for="username" class="form-label fw-medium">
+                                    <i class="fas fa-user me-2 text-primary"></i>Username
+                                </label>
+                                <input type="text" 
+                                       class="form-control form-control-lg" 
+                                       id="username" 
+                                       name="username" 
+                                       placeholder="Choose a username"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <label for="email" class="form-label fw-medium">
+                                    <i class="fas fa-envelope me-2 text-primary"></i>Email Address
+                                </label>
+                                <input type="email" 
+                                       class="form-control form-control-lg" 
+                                       id="email" 
+                                       name="email" 
+                                       placeholder="your@email.com"
+                                       required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="company" class="form-label fw-medium">
+                                <i class="fas fa-building me-2 text-primary"></i>Company Name
+                                <small class="text-muted">(Optional)</small>
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="company" 
+                                   name="company" 
+                                   placeholder="Your company name">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-medium">
+                                <i class="fas fa-lock me-2 text-primary"></i>Password
+                            </label>
+                            <div class="input-group">
+                                <input type="password" 
+                                       class="form-control form-control-lg" 
+                                       id="password" 
+                                       name="password" 
+                                       placeholder="Create a strong password"
+                                       required>
+                                <button class="btn btn-outline-secondary" 
+                                        type="button" 
+                                        id="togglePassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <!-- Password Strength Indicator -->
+                            <div class="mt-2">
+                                <div class="progress" style="height: 4px;">
+                                    <div class="progress-bar" id="passwordStrength" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <small class="text-muted" id="passwordStrengthText">Password strength</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="confirmPassword" class="form-label fw-medium">
+                                <i class="fas fa-lock me-2 text-primary"></i>Confirm Password
+                            </label>
+                            <input type="password" 
+                                   class="form-control form-control-lg" 
+                                   id="confirmPassword" 
+                                   name="confirmPassword" 
+                                   placeholder="Confirm your password"
+                                   required>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                                <label class="form-check-label text-muted" for="agreeTerms">
+                                    I agree to the 
+                                    <a href="#" class="text-primary text-decoration-none">Terms of Service</a> 
+                                    and 
+                                    <a href="#" class="text-primary text-decoration-none">Privacy Policy</a>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="newsletter">
+                                <label class="form-check-label text-muted" for="newsletter">
+                                    Send me updates about new features and export insights
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>
+                                Create Account
+                            </button>
+                        </div>
+
+                        <div class="text-center">
+                            <p class="text-muted">
+                                Already have an account? 
+                                <a href="{{ url_for('login') }}" class="text-primary text-decoration-none fw-medium">
+                                    Sign in here
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Benefits Section -->
+            <div class="row g-3 mt-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm text-center p-4">
+                        <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                        <h6 class="fw-bold mb-2">95% Accuracy</h6>
+                        <small class="text-muted">AI predictions with industry-leading accuracy</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm text-center p-4">
+                        <i class="fas fa-globe fa-3x text-info mb-3"></i>
+                        <h6 class="fw-bold mb-2">150+ Countries</h6>
+                        <small class="text-muted">Global export data and insights</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm text-center p-4">
+                        <i class="fas fa-clock fa-3x text-warning mb-3"></i>
+                        <h6 class="fw-bold mb-2">Save 40% Time</h6>
+                        <small class="text-muted">Automated planning and optimization</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('registerForm');
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const passwordStrength = document.getElementById('passwordStrength');
+    const passwordStrengthText = document.getElementById('passwordStrengthText');
+
+    // Password visibility toggle
+    togglePassword.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        
+        const icon = this.querySelector('i');
+        icon.classList.toggle('fa-eye');
+        icon.classList.toggle('fa-eye-slash');
+    });
+
+    // Password strength checker
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+        let strengthText = '';
+        let strengthClass = '';
+
+        if (password.length >= 6) strength += 25;
+        if (password.match(/[a-z]/)) strength += 25;
+        if (password.match(/[A-Z]/)) strength += 25;
+        if (password.match(/[0-9]/)) strength += 25;
+
+        if (strength < 25) {
+            strengthText = 'Very Weak';
+            strengthClass = 'bg-danger';
+        } else if (strength < 50) {
+            strengthText = 'Weak';
+            strengthClass = 'bg-warning';
+        } else if (strength < 75) {
+            strengthText = 'Good';
+            strengthClass = 'bg-info';
+        } else {
+            strengthText = 'Strong';
+            strengthClass = 'bg-success';
+        }
+
+        passwordStrength.style.width = strength + '%';
+        passwordStrength.className = 'progress-bar ' + strengthClass;
+        passwordStrengthText.textContent = strengthText;
+    });
+
+    // Form submission with loading state
+    form.addEventListener('submit', function(e) {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Account...';
+        submitBtn.disabled = true;
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,161 @@
+/* Dashboard Text Visibility Fixes */
+
+/* Reset any problematic global styles */
+* {
+    color: inherit;
+}
+
+/* Base dashboard styling */
+.modern-dashboard {
+    color: #1e293b;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Header section */
+.header-card {
+    color: #1e293b;
+}
+
+.dashboard-title {
+    color: #1e293b !important;
+    font-weight: 800 !important;
+    background: linear-gradient(135deg, #667eea, #764ba2) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+}
+
+.dashboard-subtitle {
+    color: #64748b !important;
+    font-weight: 500 !important;
+}
+
+/* Statistics cards */
+.stat-card {
+    color: #1e293b;
+}
+
+.stat-number {
+    color: #1e293b !important;
+    font-weight: 800 !important;
+}
+
+.stat-label {
+    color: #64748b !important;
+    font-weight: 600 !important;
+}
+
+/* Card headers and titles */
+.card-header {
+    color: #1e293b;
+}
+
+.card-title {
+    color: #1e293b !important;
+    font-weight: 700 !important;
+}
+
+/* Activity section */
+.activity-card {
+    color: #1e293b;
+}
+
+.activity-item {
+    color: #334155;
+}
+
+.activity-text {
+    color: #334155 !important;
+    font-weight: 500 !important;
+}
+
+.activity-item .text-muted,
+.activity-item small {
+    color: #64748b !important;
+}
+
+/* Progress section */
+.market-card {
+    color: #1e293b;
+}
+
+.progress-label {
+    color: #334155 !important;
+    font-weight: 600 !important;
+}
+
+.progress-label span {
+    color: #334155 !important;
+}
+
+/* Action buttons */
+.actions-card {
+    color: #1e293b;
+}
+
+.action-btn {
+    color: white !important;
+    font-weight: 600 !important;
+}
+
+/* Chart section */
+.chart-card {
+    color: #1e293b;
+}
+
+/* Bootstrap overrides */
+.text-muted {
+    color: #64748b !important;
+}
+
+small {
+    color: #64748b !important;
+}
+
+/* Ensure all text elements are visible */
+.dashboard-container * {
+    color: inherit;
+}
+
+.dashboard-container h1,
+.dashboard-container h2,
+.dashboard-container h3,
+.dashboard-container h4,
+.dashboard-container h5,
+.dashboard-container h6 {
+    color: #1e293b !important;
+}
+
+.dashboard-container p,
+.dashboard-container span,
+.dashboard-container div {
+    color: #334155;
+}
+
+/* Icon colors */
+.stat-icon i,
+.card-icon i,
+.activity-icon i {
+    color: white !important;
+}
+
+/* Hover states */
+.stat-card:hover,
+.chart-card:hover,
+.activity-card:hover,
+.market-card:hover,
+.actions-card:hover {
+    color: #1e293b;
+}
+
+.activity-item:hover {
+    color: #334155;
+}
+
+.activity-item:hover .activity-text {
+    color: #334155 !important;
+}
+
+.activity-item:hover .text-muted {
+    color: #64748b !important;
+}

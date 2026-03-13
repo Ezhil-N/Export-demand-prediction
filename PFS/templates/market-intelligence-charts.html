@@ -1,0 +1,969 @@
+{% extends "enhanced-base.html" %}
+
+{% block title %}Market Intelligence Report Charts - Export Intelligence System{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<script src="{{ url_for('static', filename='js/chart-display-manager.js') }}\"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/upload-page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/market-intelligence-charts.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="margin-top: 100px;">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="dashboard-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="dashboard-title">
+                            <i class="fas fa-chart-line me-3 text-primary"></i>
+                            Market Intelligence Report Charts
+                        </h1>
+                        <p class="text-muted lead mb-0">
+                            Advanced prediction graphs and market analytics powered by AI
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary" onclick="refreshCharts()">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh Charts
+                        </button>
+                        <button class="btn btn-primary" onclick="exportReport()">
+                            <i class="fas fa-download me-2"></i>Export Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Market Intelligence Input Panel -->
+    <div class="row mb-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-soft">
+                <div class="card-header bg-gradient-modern text-white border-0">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-cogs me-2"></i>
+                        Chart Configuration
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form id="chartConfigForm">
+                        <div class="mb-3">
+                            <label for="chartProduct" class="form-label fw-medium">Product Category</label>
+                            <select class="form-select" id="chartProduct" name="product">
+                                <option value="Electronics">Electronics</option>
+                                <option value="Textiles">Textiles</option>
+                                <option value="Machinery">Machinery</option>
+                                <option value="Chemicals">Chemicals</option>
+                                <option value="Food Products">Food Products</option>
+                                <option value="Automotive">Automotive</option>
+                                <option value="Pharmaceuticals">Pharmaceuticals</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="chartCountry" class="form-label fw-medium">Target Market</label>
+                            <select class="form-select" id="chartCountry" name="country">
+                                <option value="USA">🇺🇸 United States</option>
+                                <option value="Germany">🇩🇪 Germany</option>
+                                <option value="UK">🇬🇧 United Kingdom</option>
+                                <option value="Japan">🇯🇵 Japan</option>
+                                <option value="China">🇨🇳 China</option>
+                                <option value="France">🇫🇷 France</option>
+                                <option value="Canada">🇨🇦 Canada</option>
+                                <option value="Australia">🇦🇺 Australia</option>
+                                <option value="India">🇮🇳 India</option>
+                                <option value="Brazil">🇧🇷 Brazil</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="chartTimeframe" class="form-label fw-medium">Analysis Period</label>
+                            <select class="form-select" id="chartTimeframe" name="timeframe">
+                                <option value="3">3 Months</option>
+                                <option value="6" selected>6 Months</option>
+                                <option value="12">12 Months</option>
+                                <option value="24">24 Months</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="chartQuantity" class="form-label fw-medium">Expected Volume</label>
+                            <input type="number" class="form-control" id="chartQuantity" name="quantity" 
+                                   placeholder="e.g., 1000" min="1" value="1000">
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-modern btn-lg">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Generate Intelligence Charts
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Stats Panel -->
+        <div class="col-lg-8">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="card stat-card-modern demand-card border-0 h-100">
+                        <div class="card-body text-center p-3">
+                            <i class="fas fa-chart-line fa-2x text-primary mb-2"></i>
+                            <div class="stat-label">Market Demand</div>
+                            <div class="stat-number" id="quickDemand">-</div>
+                            <small class="text-primary">units</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card-modern delivery-card border-0 h-100">
+                        <div class="card-body text-center p-3">
+                            <i class="fas fa-shipping-fast fa-2x text-success mb-2"></i>
+                            <div class="stat-label">Delivery Time</div>
+                            <div class="stat-number" id="quickDelivery">-</div>
+                            <small class="text-success">days</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card-modern growth-card border-0 h-100">
+                        <div class="card-body text-center p-3">
+                            <i class="fas fa-chart-bar fa-2x text-warning mb-2"></i>
+                            <div class="stat-label">Growth Rate</div>
+                            <div class="stat-number" id="quickGrowth">-</div>
+                            <small class="text-warning">%</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card-modern border-0 h-100" style="background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); border: 3px solid #6366f1; color: #4338ca;">
+                        <div class="card-body text-center p-3">
+                            <i class="fas fa-shield-alt fa-2x mb-2" style="color: #4338ca;"></i>
+                            <div class="stat-label">Risk Level</div>
+                            <div class="stat-number" id="quickRisk">-</div>
+                            <small style="color: #4338ca;">score</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Market Intelligence Charts Grid -->
+    <div class="row g-4" id="chartsGrid" style="display: none;">
+
+
+        <!-- Market Trends Dashboard -->
+        <div class="col-12">
+            <div class="card border-0 shadow-soft chart-card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-tachometer-alt me-2"></i>Market Intelligence Dashboard
+                    </h6>
+                </div>
+                <div class="card-body p-3" style="height: 400px;">
+                    <canvas id="dashboardChart" width="800" height="350"></canvas>
+                    <div class="chart-loading d-flex align-items-center justify-content-center h-100">
+                        <div class="text-center">
+                            <div class="spinner-border text-info mb-2"></div>
+                            <p class="small text-muted mb-0">Loading Intelligence Dashboard...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supply Chain Analytics -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-soft chart-card">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-truck me-2"></i>Supply Chain Analytics
+                    </h6>
+                </div>
+                <div class="card-body p-3" style="height: 350px;">
+                    <canvas id="supplyChainChart" width="600" height="300"></canvas>
+                    <div class="chart-loading d-flex align-items-center justify-content-center h-100">
+                        <div class="text-center">
+                            <div class="spinner-border text-secondary mb-2"></div>
+                            <p class="small text-muted mb-0">Loading Supply Chain Analytics...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Intelligence Summary -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-soft">
+                <div class="card-header bg-dark text-white">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-brain me-2"></i>AI Intelligence Summary
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <div id="intelligenceSummary">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary mb-3"></div>
+                            <p class="text-muted mb-0">Generating AI insights...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Market Analysis Charts -->
+    <div class="row g-4 mt-4">
+        <!-- Price Analysis Chart -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-soft chart-card">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-dollar-sign me-2"></i>Price Analysis
+                    </h6>
+                </div>
+                <div class="card-body p-3" style="height: 350px;">
+                    <canvas id="priceChart" width="400" height="300"></canvas>
+                    <div class="chart-loading d-flex align-items-center justify-content-center h-100">
+                        <div class="text-center">
+                            <div class="spinner-border text-primary mb-2"></div>
+                            <p class="small text-muted mb-0">Loading Price Analysis...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Trends Chart -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-soft chart-card">
+                <div class="card-header bg-gradient-success text-white">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-chart-area me-2"></i>Market Trends
+                    </h6>
+                </div>
+                <div class="card-body p-3" style="height: 350px;">
+                    <canvas id="trendsChart" width="400" height="300"></canvas>
+                    <div class="chart-loading d-flex align-items-center justify-content-center h-100">
+                        <div class="text-center">
+                            <div class="spinner-border text-success mb-2"></div>
+                            <p class="small text-muted mb-0">Loading Market Trends...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Regional Analysis Chart -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-soft chart-card">
+                <div class="card-header bg-gradient-info text-white">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-globe me-2"></i>Regional Analysis
+                    </h6>
+                </div>
+                <div class="card-body p-3" style="height: 350px;">
+                    <canvas id="regionalChart" width="400" height="300"></canvas>
+                    <div class="chart-loading d-flex align-items-center justify-content-center h-100">
+                        <div class="text-center">
+                            <div class="spinner-border text-info mb-2"></div>
+                            <p class="small text-muted mb-0">Loading Regional Analysis...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Segmentation Chart -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-soft chart-card">
+                <div class="card-header bg-gradient-warning text-dark">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fas fa-users me-2"></i>Customer Segmentation
+                    </h6>
+                </div>
+                <div class="card-body p-3" style="height: 350px;">
+                    <canvas id="segmentationChart" width="400" height="300"></canvas>
+                    <div class="chart-loading d-flex align-items-center justify-content-center h-100">
+                        <div class="text-center">
+                            <div class="spinner-border text-warning mb-2"></div>
+                            <p class="small text-muted mb-0">Loading Customer Segmentation...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Message -->
+    <div id="welcomeChartsMessage" class="card border-0 shadow-soft">
+        <div class="card-body text-center py-5">
+            <div class="mb-4">
+                <div class="feature-icon bg-gradient-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 100px; height: 100px;">
+                    <i class="fas fa-chart-area fa-3x"></i>
+                </div>
+                <h3 class="fw-bold text-gradient mb-3">📊 Market Intelligence Report Charts</h3>
+                <p class="text-secondary lead mb-4">
+                    Generate comprehensive prediction graphs and market analytics to make data-driven export decisions with confidence.
+                </p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="card border-0 bg-light h-100">
+                        <div class="card-body p-4 text-center">
+                            <i class="fas fa-bullseye fa-3x text-primary mb-3"></i>
+                            <h6 class="fw-bold text-dark">🎯 Market Opportunity</h6>
+                            <p class="text-secondary small mb-0">
+                                Identify high-potential markets with AI-powered opportunity scoring and demand forecasting.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-light h-100">
+                        <div class="card-body p-4 text-center">
+                            <i class="fas fa-shield-alt fa-3x text-danger mb-3"></i>
+                            <h6 class="fw-bold text-dark">🛡️ Risk Assessment</h6>
+                            <p class="text-secondary small mb-0">
+                                Comprehensive risk analysis including market, financial, and operational risk factors.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-light h-100">
+                        <div class="card-body p-4 text-center">
+                            <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                            <h6 class="fw-bold text-dark">📈 Growth Projections</h6>
+                            <p class="text-secondary small mb-0">
+                                Multi-scenario growth forecasts with confidence intervals and trend analysis.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-light h-100">
+                        <div class="card-body p-4 text-center">
+                            <i class="fas fa-chess fa-3x text-warning mb-3"></i>
+                            <h6 class="fw-bold text-dark">♟️ Competitive Intelligence</h6>
+                            <p class="text-secondary small mb-0">
+                                Market positioning analysis and competitive landscape mapping for strategic advantage.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-5">
+                <div class="alert alert-info border-0 bg-info bg-opacity-10">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-lightbulb text-info me-3 fa-2x"></i>
+                        <div class="text-start">
+                            <h6 class="text-info fw-bold mb-1">💡 Pro Tip</h6>
+                            <p class="mb-0 small text-dark">
+                                Configure your product and target market above, then click "Generate Intelligence Charts" to create comprehensive market analytics powered by AI predictions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Chart Display Manager
+    if (typeof window.chartManager === 'undefined') {
+        console.warn('Chart Display Manager not loaded');
+    }
+    
+    // AOS animations disabled for market charts page
+
+    const form = document.getElementById('chartConfigForm');
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        await generateMarketIntelligenceCharts();
+    });
+});
+
+async function generateMarketIntelligenceCharts() {
+    const form = document.getElementById('chartConfigForm');
+    const formData = new FormData(form);
+    
+    const data = {
+        product: formData.get('product'),
+        country: formData.get('country'),
+        quantity: formData.get('quantity') || 1000,
+        timeframe: formData.get('timeframe') || 6
+    };
+    
+    console.log('Generating Market Intelligence Charts with data:', data);
+    
+    // Show loading state
+    showChartsLoading();
+    
+    try {
+        // Call prediction API to get market intelligence data
+        const response = await fetch('/api/predict', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        if (!result.success) {
+            throw new Error(result.error || 'Prediction failed');
+        }
+        
+        console.log('Market Intelligence data received:', result);
+        
+        // Update quick stats
+        updateQuickStats(result);
+        
+        // Show charts grid
+        document.getElementById('welcomeChartsMessage').style.display = 'none';
+        document.getElementById('chartsGrid').style.display = 'block';
+        
+        // Store for retry
+        window.lastPredictionResult = result;
+        window.lastFormData = data;
+        
+        // Generate all charts with enhanced error handling
+        try {
+            await generateAllCharts(result, data);
+            console.log('✓ All charts generation completed');
+        } catch (chartError) {
+            console.error('Chart generation error:', chartError);
+            // Show error message but don't fail the entire process
+            const chartsGrid = document.getElementById('chartsGrid');
+            if (chartsGrid) {
+                const errorAlert = document.createElement('div');
+                errorAlert.className = 'alert alert-warning';
+                errorAlert.innerHTML = `
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Some charts failed to load. Using fallback charts.
+                    <button class="btn btn-sm btn-outline-primary ms-2" onclick="location.reload()">
+                        <i class="fas fa-refresh me-1"></i>Refresh Page
+                    </button>
+                `;
+                chartsGrid.insertBefore(errorAlert, chartsGrid.firstChild);
+            }
+        }
+        
+        // Update AI intelligence summary
+        updateIntelligenceSummary(result);
+        
+        // Hide loading states
+        hideChartsLoading();
+        
+    } catch (error) {
+        console.error('Error generating charts:', error);
+        alert('Error generating charts: ' + error.message);
+        hideChartsLoading();
+    }
+}
+
+function showChartsLoading() {
+    const loadingElements = document.querySelectorAll('.chart-loading');
+    loadingElements.forEach(el => el.style.display = 'flex');
+    
+    const canvasElements = document.querySelectorAll('canvas');
+    canvasElements.forEach(el => el.style.display = 'none');
+}
+
+function hideChartsLoading() {
+    const loadingElements = document.querySelectorAll('.chart-loading');
+    loadingElements.forEach(el => el.style.display = 'none');
+    
+    const canvasElements = document.querySelectorAll('canvas');
+    canvasElements.forEach(el => el.style.display = 'block');
+}
+
+function updateQuickStats(result) {
+    document.getElementById('quickDemand').textContent = result.predicted_demand.toLocaleString();
+    document.getElementById('quickDelivery').textContent = result.predicted_delivery_days;
+    document.getElementById('quickGrowth').textContent = '+' + result.market_growth.toFixed(1);
+    
+    const riskScore = result.market_intelligence?.risk_score || 30;
+    document.getElementById('quickRisk').textContent = riskScore.toFixed(0);
+}
+
+async function generateAllCharts(result, formData) {
+    const charts = result.ai_charts || {};
+    
+    console.log('Available charts:', Object.keys(charts));
+    
+    console.log('Generating working charts only');
+    
+    // Create additional Chart.js charts for dashboard and supply chain
+    createDashboardChart(result, formData);
+    createSupplyChainChart(result, formData);
+    
+    // Create additional market analysis charts
+    createPriceAnalysisChart(result, formData);
+    createMarketTrendsChart(result, formData);
+    createRegionalAnalysisChart(result, formData);
+    createCustomerSegmentationChart(result, formData);
+}
+
+function displayChart(canvasId, base64Data) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) {
+        console.error(`Canvas ${canvasId} not found`);
+        return;
+    }
+    
+    // Hide canvas and show image instead
+    canvas.style.display = 'none';
+    
+    // Remove existing image if any
+    const existingImg = canvas.parentNode.querySelector('.ai-chart-image');
+    if (existingImg) {
+        existingImg.remove();
+    }
+    
+    // Create and display image
+    const img = document.createElement('img');
+    img.src = 'data:image/png;base64,' + base64Data;
+    img.className = 'ai-chart-image';
+    img.style.width = '100%';
+    img.style.height = 'auto';
+    img.style.maxHeight = '300px';
+    img.style.objectFit = 'contain';
+    img.style.borderRadius = '8px';
+    
+    // Add error handling
+    img.onerror = function() {
+        console.error(`Failed to load chart image for ${canvasId}`);
+        this.style.display = 'none';
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'chart-error';
+        errorDiv.innerHTML = `
+            <div class="text-center py-4">
+                <i class="fas fa-exclamation-triangle text-warning fa-2x mb-2"></i>
+                <p class="text-muted">Chart generation failed</p>
+                <button class="btn btn-sm btn-outline-primary" onclick="retryChart('${canvasId}')">
+                    <i class="fas fa-refresh me-1"></i>Retry
+                </button>
+            </div>
+        `;
+        canvas.parentNode.appendChild(errorDiv);
+    };
+    
+    img.onload = function() {
+        console.log(`✓ Chart image loaded successfully for ${canvasId}`);
+    };
+    
+    canvas.parentNode.appendChild(img);
+}
+
+
+
+
+
+function createPriceAnalysisChart(result, formData) {
+    const ctx = document.getElementById('priceChart');
+    if (!ctx) return;
+    
+    Chart.getChart(ctx)?.destroy();
+    
+    const priceRanges = ['Budget', 'Mid-Range', 'Premium', 'Luxury'];
+    const marketShare = [35, 40, 20, 5];
+    const avgPrice = [50, 150, 300, 800];
+    
+    new Chart(ctx, {
+        type: 'scatter',
+        data: {
+            datasets: [{
+                label: 'Price vs Market Share',
+                data: priceRanges.map((range, i) => ({x: avgPrice[i], y: marketShare[i]})),
+                backgroundColor: ['#ef4444', '#f59e0b', '#10b981', '#8b5cf6'],
+                borderColor: '#ffffff',
+                borderWidth: 2,
+                pointRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: { display: true, text: `Price Analysis: ${formData.product}` },
+                legend: { display: false }
+            },
+            scales: {
+                x: { title: { display: true, text: 'Average Price ($)' } },
+                y: { title: { display: true, text: 'Market Share (%)' } }
+            }
+        }
+    });
+}
+
+function createMarketTrendsChart(result, formData) {
+    const ctx = document.getElementById('trendsChart');
+    if (!ctx) return;
+    
+    Chart.getChart(ctx)?.destroy();
+    
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+    const demand = result.predicted_demand || 500;
+    const trendData = months.map((_, i) => demand * (1 + i * 0.05 + Math.sin(i) * 0.1));
+    const supplyData = months.map((_, i) => demand * 0.9 * (1 + i * 0.03));
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Demand Trend',
+                data: trendData,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                fill: true
+            }, {
+                label: 'Supply Trend',
+                data: supplyData,
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: { display: true, text: `Market Trends: ${formData.country}` }
+            },
+            scales: {
+                y: { beginAtZero: true, title: { display: true, text: 'Units' } }
+            }
+        }
+    });
+}
+
+function createRegionalAnalysisChart(result, formData) {
+    const ctx = document.getElementById('regionalChart');
+    if (!ctx) return;
+    
+    Chart.getChart(ctx)?.destroy();
+    
+    const regions = ['North America', 'Europe', 'Asia Pacific', 'Latin America', 'Middle East'];
+    const marketSize = [2500, 2200, 3000, 800, 600];
+    const growthRate = [8, 6, 15, 12, 10];
+    
+    new Chart(ctx, {
+        type: 'bubble',
+        data: {
+            datasets: [{
+                label: 'Regional Markets',
+                data: regions.map((region, i) => ({
+                    x: marketSize[i],
+                    y: growthRate[i],
+                    r: marketSize[i] / 100
+                })),
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: { display: true, text: 'Regional Market Analysis' },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${regions[context.dataIndex]}: ${context.parsed.x}K units, ${context.parsed.y}% growth`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { title: { display: true, text: 'Market Size (K units)' } },
+                y: { title: { display: true, text: 'Growth Rate (%)' } }
+            }
+        }
+    });
+}
+
+function createCustomerSegmentationChart(result, formData) {
+    const ctx = document.getElementById('segmentationChart');
+    if (!ctx) return;
+    
+    Chart.getChart(ctx)?.destroy();
+    
+    const segments = ['Enterprise', 'SMB', 'Individual', 'Government'];
+    const segmentData = [40, 35, 20, 5];
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: segments,
+            datasets: [{
+                data: segmentData,
+                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'],
+                borderWidth: 3,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: { display: true, text: `Customer Segments: ${formData.product}` },
+                legend: { position: 'bottom' }
+            },
+            cutout: '60%'
+        }
+    });
+}
+
+function retryChart(canvasId) {
+    console.log(`Retrying chart generation for ${canvasId}`);
+    // Remove error message
+    const errorDiv = document.querySelector(`#${canvasId}`).parentNode.querySelector('.chart-error');
+    if (errorDiv) {
+        errorDiv.remove();
+    }
+    
+    // Show loading state
+    const loadingDiv = document.querySelector(`#${canvasId}`).parentNode.querySelector('.chart-loading');
+    if (loadingDiv) {
+        loadingDiv.style.display = 'flex';
+    }
+    
+    // Retry chart generation
+    if (window.lastPredictionResult && window.lastFormData) {
+        setTimeout(() => {
+            generateAllCharts(window.lastPredictionResult, window.lastFormData);
+        }, 1000);
+    }
+}
+
+function createDashboardChart(result, formData) {
+    const ctx = document.getElementById('dashboardChart');
+    if (!ctx) return;
+    
+    Chart.getChart(ctx)?.destroy();
+    
+    const marketIntel = result.market_intelligence || {};
+    const metrics = ['Market Size', 'Growth Rate', 'Market Share', 'Risk Level', 'Efficiency'];
+    const values = [
+        Math.round((marketIntel.market_size || result.predicted_demand * 10) / 1000),
+        result.market_growth,
+        marketIntel.market_share || 25,
+        100 - (marketIntel.risk_score || 30),
+        marketIntel.logistics_efficiency || 85
+    ];
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: metrics,
+            datasets: [{
+                label: 'Market Intelligence Metrics',
+                data: values,
+                backgroundColor: [
+                    '#10b981', // Market Size - Green
+                    '#3b82f6', // Growth Rate - Blue
+                    '#f59e0b', // Market Share - Orange
+                    '#ef4444', // Risk Level - Red
+                    '#8b5cf6'  // Efficiency - Purple
+                ],
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const labels = ['K units', '%', '%', '/100', '%'];
+                            return context.dataset.label + ': ' + context.parsed.y + labels[context.dataIndex];
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Metric Values' }
+                }
+            }
+        }
+    });
+}
+
+function createSupplyChainChart(result, formData) {
+    const ctx = document.getElementById('supplyChainChart');
+    if (!ctx) return;
+    
+    Chart.getChart(ctx)?.destroy();
+    
+    const stages = ['Processing', 'Manufacturing', 'Quality Check', 'Packaging', 'Shipping', 'Customs', 'Delivery'];
+    const deliveryDays = result.predicted_delivery_days;
+    const stageDays = [
+        2,
+        deliveryDays * 0.3,
+        1,
+        1,
+        deliveryDays * 0.4,
+        deliveryDays * 0.2,
+        deliveryDays * 0.1
+    ];
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: stages,
+            datasets: [{
+                label: 'Days',
+                data: stageDays,
+                backgroundColor: [
+                    '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', 
+                    '#ef4444', '#06b6d4', '#84cc16'
+                ],
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.parsed.x.toFixed(1) + ' days';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Days' }
+                }
+            }
+        }
+    });
+}
+
+function updateIntelligenceSummary(result) {
+    const marketIntel = result.market_intelligence || {};
+    const insights = marketIntel.insights || [];
+    
+    let summaryHtml = `
+        <div class="mb-3">
+            <h6 class="fw-bold text-primary mb-2">
+                <i class="fas fa-chart-line me-2"></i>Market Overview
+            </h6>
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <div class="bg-light p-2 rounded text-center">
+                        <small class="text-muted d-block">Market Size</small>
+                        <strong class="text-primary">${(marketIntel.market_size || 5000).toLocaleString()}</strong>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="bg-light p-2 rounded text-center">
+                        <small class="text-muted d-block">Risk Level</small>
+                        <strong class="text-${marketIntel.risk_level === 'Low' ? 'success' : marketIntel.risk_level === 'High' ? 'danger' : 'warning'}">${marketIntel.risk_level || 'Medium'}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <h6 class="fw-bold text-success mb-2">
+                <i class="fas fa-lightbulb me-2"></i>Key Insights
+            </h6>
+            <div class="insights-list">
+    `;
+    
+    insights.slice(0, 3).forEach(insight => {
+        summaryHtml += `
+            <div class="insight-item mb-2 p-2 bg-light rounded">
+                <small class="text-dark">${insight}</small>
+            </div>
+        `;
+    });
+    
+    summaryHtml += `
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <h6 class="fw-bold text-info mb-2">
+                <i class="fas fa-robot me-2"></i>AI Recommendation
+            </h6>
+            <div class="bg-info bg-opacity-10 p-3 rounded">
+                <small class="text-dark">${marketIntel.recommendation || 'Continue monitoring market conditions and maintain flexible strategy.'}</small>
+            </div>
+        </div>
+        
+        <div class="text-center">
+            <span class="badge bg-success">
+                <i class="fas fa-check me-1"></i>Analysis Complete
+            </span>
+        </div>
+    `;
+    
+    document.getElementById('intelligenceSummary').innerHTML = summaryHtml;
+}
+
+function refreshCharts() {
+    const form = document.getElementById('chartConfigForm');
+    if (form) {
+        form.dispatchEvent(new Event('submit'));
+    }
+}
+
+function exportReport() {
+    // Create a simple export functionality
+    const product = document.getElementById('chartProduct').value;
+    const country = document.getElementById('chartCountry').value;
+    const date = new Date().toLocaleDateString();
+    
+    const reportData = `Market Intelligence Report
+Product: ${product}
+Target Market: ${country}
+Generated: ${date}
+
+Market Demand: ${document.getElementById('quickDemand').textContent} units
+Delivery Time: ${document.getElementById('quickDelivery').textContent} days
+Growth Rate: ${document.getElementById('quickGrowth').textContent}
+Risk Level: ${document.getElementById('quickRisk').textContent}
+
+Report generated by AI Export Intelligence System`;
+    
+    const blob = new Blob([reportData], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `market_intelligence_${product}_${country}_${date.replace(/\//g, '-')}.txt`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+</script>
+{% endblock %}

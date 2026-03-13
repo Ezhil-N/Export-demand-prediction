@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Home - AI Export Prediction System{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-gradient text-white py-5 rounded mb-5">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">
+            <i class="fas fa-chart-line"></i>
+            AI-Powered Export Prediction System
+        </h1>
+        <p class="lead mb-4">
+            Predict product demand and delivery times with advanced machine learning to optimize your export planning and reduce delays.
+        </p>
+        {% if not current_user.is_authenticated %}
+        <div class="mt-4">
+            <a href="{{ url_for('register') }}" class="btn btn-light btn-lg me-3">
+                <i class="fas fa-user-plus"></i> Get Started
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+        {% else %}
+        <div class="mt-4">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg">
+                <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Smart Predictions</h5>
+                <p class="card-text">
+                    Upload your historical export data and get AI-powered predictions for product demand in target countries.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-shipping-fast fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Delivery Time Estimation</h5>
+                <p class="card-text">
+                    Get accurate estimates for shipment delivery times to help you plan better and meet customer expectations.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-bar fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Visual Analytics</h5>
+                <p class="card-text">
+                    Interactive dashboards with charts and graphs to visualize your export trends and prediction results.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> How It Works</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="step-number">1</div>
+                        <h6>Upload Data</h6>
+                        <p class="small">Upload your historical export CSV files (2010-2025)</p>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="step-number">2</div>
+                        <h6>AI Analysis</h6>
+                        <p class="small">Our ML models analyze patterns in your data</p>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="step-number">3</div>
+                        <h6>Get Predictions</h6>
+                        <p class="small">Receive demand and delivery time predictions</p>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="step-number">4</div>
+                        <h6>Plan Better</h6>
+                        <p class="small">Use insights to optimize your export strategy</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

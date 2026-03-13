@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Graph</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f8fafc;
+        }
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #1e293b;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Market Intelligence Report Charts</h1>
+    
+    <div class="chart-container">
+        <h2>Market Share Analysis</h2>
+        <canvas id="marketChart" width="400" height="200"></canvas>
+    </div>
+    
+    <div class="chart-container">
+        <h2>Regional Performance</h2>
+        <canvas id="regionalChart" width="400" height="200"></canvas>
+    </div>
+    
+    <div class="chart-container">
+        <h2>Seasonal Trends</h2>
+        <canvas id="seasonalChart" width="400" height="200"></canvas>
+    </div>
+
+    <script>
+        // Market Share Chart
+        const ctx1 = document.getElementById('marketChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'pie',
+            data: {
+                labels: ['Your Product', 'Competitor A', 'Competitor B', 'Others'],
+                datasets: [{
+                    data: [25, 30, 20, 25],
+                    backgroundColor: ['#3b82f6', '#ef4444', '#f59e0b', '#6b7280']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Regional Performance Chart
+        const ctx2 = document.getElementById('regionalChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['North America', 'Europe', 'Asia Pacific', 'Latin America'],
+                datasets: [{
+                    label: 'Performance %',
+                    data: [85, 72, 68, 45],
+                    backgroundColor: '#3b82f6'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+
+        // Seasonal Trends Chart
+        const ctx3 = document.getElementById('seasonalChart').getContext('2d');
+        new Chart(ctx3, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Demand Trend',
+                    data: [65, 70, 80, 85, 90, 95, 88, 82, 78, 85, 92, 98],
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

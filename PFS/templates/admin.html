@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel - AI Export Prediction System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-cogs"></i> Admin Panel</h2>
+    <div class="text-muted">
+        <i class="fas fa-clock"></i> Last updated: {{ moment().format('YYYY-MM-DD HH:mm') }}
+    </div>
+</div>
+
+<!-- System Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5>Total Users</h5>
+                        <h3>{{ user_count }}</h3>
+                        <small>Registered Users</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5>Data Records</h5>
+                        <h3>{{ upload_count }}</h3>
+                        <small>CSV Records</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-database fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5>Predictions</h5>
+                        <h3>{{ prediction_count }}</h3>
+                        <small>Generated</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-brain fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5>System Health</h5>
+                        <h3><i class="fas fa-check-circle"></i></h3>
+                        <small>Operational</small>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-heartbeat fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-tools"></i> System Management</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary" onclick="refreshModels()">
+                                <i class="fas fa-sync"></i> Refresh ML Models
+                            </button>
+                            <button class="btn btn-outline-success" onclick="exportSystemData()">
+                                <i class="fas fa-download"></i> Export System Data
+                            </button>
+                            <button class="btn btn-outline-info" onclick="viewSystemLogs()">
+                                <i class="fas fa-file-alt"></i> View System Logs
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-warning" onclick="cleanupData()">
+                                <i class="fas fa-broom"></i> Cleanup Old Data
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="runBackup()">
+                                <i class="fas fa-save"></i> Create Backup
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="systemMaintenance()">
+                                <i class="fas fa-wrench"></i> System Maintenance
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="fas fa-chart-pie"></i> Usage Analytics</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="usageChart" width="300" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Management -->
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between">
+                <h5><i class="fas fa-users"></i> User Management</h5>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                    <i class="fas fa-plus"></i> Add User
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Company</th>
+                                <th>Role</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="6" class="text-center">Loading users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Activity -->
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="fas fa-activity"></i> Recent Activity</h6>
+            </div>
+            <div class="card-body">
+                <div id="activityLog" style="max-height: 300px; overflow-y: auto;">
+                    <!-- Activity items will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="fas fa-chart-bar"></i> System Performance</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="performanceChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addUserForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Company</label>
+                        <input type="text" class="form-control" name="company">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <select class="form-control" name="role" required>
+                            <option value="exporter">Exporter</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Temporary Password</label>
+                        <input type="password" class="form-control" name="password" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize charts
+const usageCtx = document.getElementById('usageChart').getContext('2d');
+new Chart(usageCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Active Users', 'Inactive Users'],
+        datasets: [{
+            data: [75, 25],
+            backgroundColor: ['#28a745', '#dc3545']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            }
+        }
+    }
+});
+
+const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+new Chart(performanceCtx, {
+    type: 'line',
+    data: {
+        labels: ['12:00', '13:00', '14:00', '15:00', '16:00', '17:00'],
+        datasets: [{
+            label: 'CPU Usage %',
+            data: [45, 52, 48, 61, 55, 49],
+            borderColor: 'rgb(255, 99, 132)',
+            tension: 0.1
+        }, {
+            label: 'Memory Usage %',
+            data: [35, 38, 42, 45, 43, 40],
+            borderColor: 'rgb(54, 162, 235)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        }
+    }
+});
+
+// Load activity log
+function loadActivityLog() {
+    const activities = [
+        { time: '10:30', user: 'john_doe', action: 'Uploaded CSV data', type: 'upload' },
+        { time: '10:25', user: 'jane_smith', action: 'Generated prediction', type: 'prediction' },
+        { time: '10:20', user: 'admin', action: 'System backup completed', type: 'system' },
+        { time: '10:15', user: 'mike_wilson', action: 'Registered new account', type: 'user' },
+        { time: '10:10', user: 'system', action: 'ML model retrained', type: 'system' }
+    ];
+    
+    const activityLog = document.getElementById('activityLog');
+    activityLog.innerHTML = activities.map(activity => `
+        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+            <div>
+                <div class="fw-bold">${activity.action}</div>
+                <small class="text-muted">by ${activity.user}</small>
+            </div>
+            <div class="text-muted">${activity.time}</div>
+        </div>
+    `).join('');
+}
+
+// Admin functions
+function refreshModels() {
+    if (confirm('This will refresh all ML models. Continue?')) {
+        alert('ML models refresh initiated. This may take a few minutes.');
+    }
+}
+
+function exportSystemData() {
+    alert('System data export initiated. Download will start shortly.');
+}
+
+function viewSystemLogs() {
+    alert('Opening system logs in new window...');
+}
+
+function cleanupData() {
+    if (confirm('This will remove data older than 30 days. Continue?')) {
+        alert('Data cleanup initiated.');
+    }
+}
+
+function runBackup() {
+    if (confirm('Create system backup now?')) {
+        alert('Backup process started. You will be notified when complete.');
+    }
+}
+
+function systemMaintenance() {
+    if (confirm('Enable maintenance mode? This will temporarily disable user access.')) {
+        alert('Maintenance mode enabled. Remember to disable when done.');
+    }
+}
+
+// Load initial data
+document.addEventListener('DOMContentLoaded', function() {
+    loadActivityLog();
+    
+    // Simulate loading users table
+    setTimeout(() => {
+        document.querySelector('#usersTable tbody').innerHTML = `
+            <tr>
+                <td>john_doe</td>
+                <td>john@example.com</td>
+                <td>ABC Corp</td>
+                <td><span class="badge bg-primary">exporter</span></td>
+                <td>2024-01-15</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary">Edit</button>
+                    <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>jane_smith</td>
+                <td>jane@company.com</td>
+                <td>XYZ Ltd</td>
+                <td><span class="badge bg-primary">exporter</span></td>
+                <td>2024-01-20</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary">Edit</button>
+                    <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </td>
+            </tr>
+            <tr>
+                <td>admin</td>
+                <td>admin@system.com</td>
+                <td>System</td>
+                <td><span class="badge bg-danger">admin</span></td>
+                <td>2024-01-01</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary">Edit</button>
+                    <button class="btn btn-sm btn-outline-secondary" disabled>Protected</button>
+                </td>
+            </tr>
+        `;
+    }, 1000);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,283 @@
+{% extends "clean-enhanced-base.html" %}
+
+{% block title %}AI Export Prediction System - Smart Trade Intelligence{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Hero Section -->
+    <section class="hero-section bg-gradient-primary text-white py-5" style="min-height: 100vh; display: flex; align-items: center;">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6" data-aos="fade-right">
+                    <div class="hero-content">
+                        <h1 class="display-3 fw-bold mb-4">
+                            Smart AI-Powered
+                            <span class="text-warning">Export Predictions</span>
+                        </h1>
+                        <p class="lead mb-4 fs-4">
+                            Predict demand and delivery times with 95% accuracy using advanced machine learning. 
+                            Make smarter export decisions and maximize your international trade success.
+                        </p>
+                        
+                        <div class="d-flex flex-wrap gap-3 mb-5">
+                            <a href="{{ url_for('register') }}" class="btn btn-warning btn-lg px-4 py-3 fw-bold">
+                                <i class="fas fa-rocket me-2"></i>
+                                Get Started Free
+                            </a>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-4 py-3">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Sign In
+                            </a>
+                        </div>
+                        
+                        <!-- Key Stats -->
+                        <div class="row g-4 mt-4">
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <h3 class="fw-bold text-warning">95%</h3>
+                                    <small class="text-light">Accuracy Rate</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <h3 class="fw-bold text-warning">150+</h3>
+                                    <small class="text-light">Countries</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <h3 class="fw-bold text-warning">10K+</h3>
+                                    <small class="text-light">Predictions</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6" data-aos="fade-left">
+                    <div class="hero-image text-center">
+                        <div class="position-relative">
+                            <!-- Main Dashboard Preview -->
+                            <div class="card shadow-lg border-0" style="transform: rotate(-5deg);">
+                                <div class="card-body p-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <i class="fas fa-chart-line text-primary fa-2x me-3"></i>
+                                        <div>
+                                            <h5 class="mb-0 text-dark">Demand Prediction</h5>
+                                            <small class="text-muted">Electronics → USA</small>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <div class="text-center p-3 bg-primary bg-opacity-10 rounded">
+                                                <h4 class="text-primary fw-bold">2,450</h4>
+                                                <small class="text-muted">Units</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="text-center p-3 bg-success bg-opacity-10 rounded">
+                                                <h4 class="text-success fw-bold">18</h4>
+                                                <small class="text-muted">Days</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Floating Elements -->
+                            <div class="position-absolute top-0 start-0" style="transform: translate(-20px, -20px);">
+                                <div class="badge bg-success fs-6 p-2">
+                                    <i class="fas fa-check me-1"></i>
+                                    High Confidence
+                                </div>
+                            </div>
+                            
+                            <div class="position-absolute bottom-0 end-0" style="transform: translate(20px, 20px);">
+                                <div class="badge bg-info fs-6 p-2">
+                                    <i class="fas fa-brain me-1"></i>
+                                    AI Powered
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="display-5 fw-bold text-dark mb-3">
+                    Why Choose Our AI System?
+                </h2>
+                <p class="lead text-muted">
+                    Advanced machine learning meets international trade expertise
+                </p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                <i class="fas fa-brain fa-2x text-primary"></i>
+                            </div>
+                            <h4 class="fw-bold mb-3">AI-Powered Predictions</h4>
+                            <p class="text-muted">
+                                Advanced machine learning algorithms analyze historical data, market trends, and seasonal patterns to provide accurate demand forecasts.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                <i class="fas fa-shipping-fast fa-2x text-success"></i>
+                            </div>
+                            <h4 class="fw-bold mb-3">Delivery Time Estimation</h4>
+                            <p class="text-muted">
+                                Get precise delivery time estimates based on route analysis, logistics data, and real-world shipping patterns.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                <i class="fas fa-chart-line fa-2x text-info"></i>
+                            </div>
+                            <h4 class="fw-bold mb-3">Market Analytics</h4>
+                            <p class="text-muted">
+                                Comprehensive market analysis with trend insights, demand patterns, and competitive intelligence for better decisions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <h2 class="display-5 fw-bold text-dark mb-3">
+                    How It Works
+                </h2>
+                <p class="lead text-muted">
+                    Simple 3-step process to get intelligent export predictions
+                </p>
+            </div>
+            
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-4" data-aos="fade-right">
+                    <div class="text-center">
+                        <div class="step-number bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <span class="fs-2 fw-bold">1</span>
+                        </div>
+                        <h4 class="fw-bold mb-3">Upload Your Data</h4>
+                        <p class="text-muted">
+                            Upload your historical export data in CSV format. Our system supports various data formats and automatically validates your information.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4" data-aos="fade-up">
+                    <div class="text-center">
+                        <div class="step-number bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <span class="fs-2 fw-bold">2</span>
+                        </div>
+                        <h4 class="fw-bold mb-3">AI Analysis</h4>
+                        <p class="text-muted">
+                            Our advanced AI algorithms analyze your data, identify patterns, and learn from market trends to create personalized prediction models.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4" data-aos="fade-left">
+                    <div class="text-center">
+                        <div class="step-number bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <span class="fs-2 fw-bold">3</span>
+                        </div>
+                        <h4 class="fw-bold mb-3">Get Predictions</h4>
+                        <p class="text-muted">
+                            Receive accurate demand forecasts and delivery time estimates with confidence levels and actionable insights for your business.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-5 bg-primary text-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8" data-aos="fade-right">
+                    <h2 class="display-6 fw-bold mb-3">
+                        Ready to Transform Your Export Business?
+                    </h2>
+                    <p class="lead mb-0">
+                        Join thousands of exporters who are already using AI to make smarter trade decisions and increase their profits.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end" data-aos="fade-left">
+                    <a href="{{ url_for('register') }}" class="btn btn-warning btn-lg px-4 py-3 fw-bold">
+                        <i class="fas fa-rocket me-2"></i>
+                        Start Free Trial
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Initialize AOS animations
+AOS.init({
+    duration: 800,
+    easing: 'ease-out-cubic',
+    once: true,
+    offset: 100
+});
+
+// Add smooth scrolling for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    });
+});
+
+// Add loading animation for buttons
+document.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        if (this.href && !this.href.includes('#')) {
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Loading...';
+            this.disabled = true;
+            
+            // Re-enable after a short delay if navigation doesn't occur
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+            }, 3000);
+        }
+    });
+});
+</script>
+{% endblock %}

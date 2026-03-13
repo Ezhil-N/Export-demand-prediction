@@ -1,0 +1,257 @@
+/* Market Intelligence Charts Page - Light Theme */
+
+/* Light Theme for Market Charts */
+body {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important;
+    color: #1e293b !important;
+    min-height: 100vh;
+}
+
+/* Container Styling */
+.container-fluid {
+    background: transparent !important;
+}
+
+/* Header Styling */
+.dashboard-header {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(226, 232, 240, 0.6) !important;
+    backdrop-filter: blur(20px) !important;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08) !important;
+}
+
+.dashboard-title {
+    color: #1e293b !important;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6, #06b6d4) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+}
+
+/* Cards and Panels */
+.card {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(226, 232, 240, 0.6) !important;
+    backdrop-filter: blur(15px) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08) !important;
+}
+
+.card-header {
+    background: rgba(59, 130, 246, 0.9) !important;
+    border-bottom: 1px solid rgba(59, 130, 246, 0.3) !important;
+    color: white !important;
+}
+
+.card-body {
+    background: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Form Controls */
+.form-control, .form-select {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    color: #1e293b !important;
+}
+
+.form-control:focus, .form-select:focus {
+    background: rgba(255, 255, 255, 1) !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25) !important;
+    color: #1e293b !important;
+}
+
+.form-label {
+    color: #334155 !important;
+    font-weight: 600 !important;
+}
+
+/* Buttons */
+.btn-modern, .btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
+    border: none !important;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4) !important;
+}
+
+.btn-modern:hover, .btn-primary:hover {
+    background: linear-gradient(135deg, #2563eb, #1e40af) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.6) !important;
+}
+
+.btn-outline-primary {
+    color: #3b82f6 !important;
+    border-color: #3b82f6 !important;
+    background: rgba(59, 130, 246, 0.1) !important;
+}
+
+.btn-outline-primary:hover {
+    background: #3b82f6 !important;
+    color: white !important;
+}
+
+/* Stats Cards */
+.stat-card-modern {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(226, 232, 240, 0.6) !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08) !important;
+}
+
+.stat-card-modern:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 16px 48px rgba(59, 130, 246, 0.15) !important;
+    border-color: rgba(59, 130, 246, 0.3) !important;
+}
+
+.stat-label {
+    color: #64748b !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+}
+
+.stat-number {
+    color: #1e293b !important;
+    font-size: 2rem !important;
+    font-weight: 800 !important;
+}
+
+/* Chart Cards */
+.chart-card {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(226, 232, 240, 0.6) !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08) !important;
+}
+
+.chart-card:hover {
+    border-color: rgba(59, 130, 246, 0.3) !important;
+    box-shadow: 0 16px 48px rgba(59, 130, 246, 0.15) !important;
+}
+
+.chart-card .card-header {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6) !important;
+    color: white !important;
+    border-bottom: 1px solid rgba(59, 130, 246, 0.3) !important;
+}
+
+/* Welcome Message */
+#welcomeChartsMessage {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid rgba(226, 232, 240, 0.6) !important;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08) !important;
+}
+
+#welcomeChartsMessage .card-body {
+    background: transparent !important;
+}
+
+.feature-icon {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4) !important;
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, #3b82f6, #06b6d4) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+}
+
+/* Text Colors */
+h1, h2, h3, h4, h5, h6 {
+    color: #1e293b !important;
+}
+
+p, span, div, li {
+    color: #334155 !important;
+}
+
+.text-secondary {
+    color: #64748b !important;
+}
+
+.text-muted {
+    color: #64748b !important;
+}
+
+.text-dark {
+    color: #1e293b !important;
+}
+
+/* Alert */
+.alert-info {
+    background: rgba(59, 130, 246, 0.1) !important;
+    border: 1px solid rgba(59, 130, 246, 0.3) !important;
+    color: #1e293b !important;
+}
+
+.text-info {
+    color: #3b82f6 !important;
+}
+
+/* Loading Spinners */
+.spinner-border {
+    color: #3b82f6 !important;
+}
+
+/* Chart Loading States */
+.chart-loading {
+    background: rgba(248, 250, 252, 0.9) !important;
+    color: #334155 !important;
+}
+
+/* AI Chart Images */
+.ai-chart-image {
+    border-radius: 8px !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Intelligence Summary */
+#intelligenceSummary {
+    background: rgba(248, 250, 252, 0.8) !important;
+    color: #334155 !important;
+}
+
+.insight-item {
+    background: rgba(248, 250, 252, 0.9) !important;
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    color: #1e293b !important;
+}
+
+.bg-light {
+    background: rgba(248, 250, 252, 0.9) !important;
+}
+
+/* Badge */
+.badge {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(226, 232, 240, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(59, 130, 246, 0.6);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(59, 130, 246, 0.8);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .dashboard-title {
+        font-size: 2rem !important;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem !important;
+    }
+}

@@ -1,0 +1,501 @@
+{% extends "enhanced-base.html" %}
+
+{% block title %}Dashboard - AI Export Prediction System{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="margin-top: 100px;">
+    <!-- Welcome Header -->
+    <div class="row mb-4" data-aos="fade-down">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-gradient mb-2">
+                        <i class="fas fa-tachometer-alt me-3"></i>
+                        Welcome back, {{ current_user.username }}!
+                    </h1>
+                    <p class="text-muted lead">
+                        Here's your export performance overview
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('upload_data') }}" class="btn btn-primary shadow-soft">
+                        <i class="fas fa-cloud-upload-alt me-2"></i>
+                        Upload Data
+                    </a>
+                    <a href="{{ url_for('predictions') }}" class="btn btn-success shadow-soft">
+                        <i class="fas fa-brain me-2"></i>
+                        Make Prediction
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="card stat-card border-0 shadow-soft h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="stat-label mb-2">Total Uploads</div>
+                            <div class="stat-number">{{ recent_uploads|length }}</div>
+                            <div class="d-flex align-items-center mt-2">
+                                <i class="fas fa-arrow-up text-white me-1"></i>
+                                <small class="text-white-50">+12% from last month</small>
+                            </div>
+                        </div>
+                        <div class="feature-icon bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-cloud-upload-alt fa-2x text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="card stat-card success border-0 shadow-soft h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="stat-label mb-2">Predictions Made</div>
+                            <div class="stat-number">{{ stats.total_predictions or 0 }}</div>
+                            <div class="d-flex align-items-center mt-2">
+                                <i class="fas fa-arrow-up text-white me-1"></i>
+                                <small class="text-white-50">+8% from last week</small>
+                            </div>
+                        </div>
+                        <div class="feature-icon bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-brain fa-2x text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+            <div class="card stat-card info border-0 shadow-soft h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="stat-label mb-2">Avg Demand</div>
+                            <div class="stat-number">{{ "%.0f"|format(stats.avg_demand or 0) }}</div>
+                            <div class="d-flex align-items-center mt-2">
+                                <i class="fas fa-arrow-up text-white me-1"></i>
+                                <small class="text-white-50">+15% growth</small>
+                            </div>
+                        </div>
+                        <div class="feature-icon bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-chart-bar fa-2x text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+            <div class="card stat-card warning border-0 shadow-soft h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="stat-label mb-2">Avg Delivery</div>
+                            <div class="stat-number">{{ "%.0f"|format(stats.avg_delivery_time or 0) }}</div>
+                            <div class="d-flex align-items-center mt-2">
+                                <i class="fas fa-arrow-down text-white me-1"></i>
+                                <small class="text-white-50">-5% faster</small>
+                            </div>
+                        </div>
+                        <div class="feature-icon bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="fas fa-shipping-fast fa-2x text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Content Row -->
+    <div class="row g-4">
+        <!-- Recent Uploads -->
+        <div class="col-lg-8" data-aos="fade-up">
+            <div class="card border-0 shadow-soft recent-uploads-card">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-history text-success me-2"></i>
+                            Recent Data Uploads
+                        </h5>
+                        <a href="{{ url_for('upload_data') }}" class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-plus me-1"></i>
+                            Add More
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_uploads %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="border-0 fw-bold">Product</th>
+                                    <th class="border-0 fw-bold">Country</th>
+                                    <th class="border-0 fw-bold">Quantity</th>
+                                    <th class="border-0 fw-bold">Upload Date</th>
+                                    <th class="border-0 fw-bold">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for upload in recent_uploads[:5] %}
+                                <tr>
+                                    <td class="py-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3">
+                                                <i class="fas fa-box text-primary"></i>
+                                            </div>
+                                            <span class="fw-medium">{{ upload.product }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="badge bg-light text-dark">{{ upload.country }}</span>
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="fw-medium">{{ "{:,}".format(upload.quantity) }}</span>
+                                    </td>
+                                    <td class="py-3">
+                                        <small class="text-muted">{{ upload.upload_date.strftime('%Y-%m-%d') if upload.upload_date else 'N/A' }}</small>
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="badge bg-success">Processed</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <div class="mb-4">
+                            <i class="fas fa-cloud-upload-alt fa-4x text-muted opacity-50"></i>
+                        </div>
+                        <h5 class="text-muted mb-3">No data uploaded yet</h5>
+                        <p class="text-muted mb-4">Upload your first CSV file to get started with AI predictions!</p>
+                        <a href="{{ url_for('upload_data') }}" class="btn btn-primary shadow-soft">
+                            <i class="fas fa-cloud-upload-alt me-2"></i>
+                            Upload Your First File
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & Tips -->
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-soft mb-4 quick-actions-card">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-bolt text-warning me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-grid gap-3">
+                        <a href="{{ url_for('upload_data') }}" class="btn btn-outline-primary d-flex align-items-center">
+                            <i class="fas fa-cloud-upload-alt me-3"></i>
+                            <div class="text-start">
+                                <div class="fw-medium">Upload Data</div>
+                                <small class="text-muted">Add new export records</small>
+                            </div>
+                        </a>
+                        <a href="{{ url_for('predictions') }}" class="btn btn-outline-success d-flex align-items-center">
+                            <i class="fas fa-brain me-3"></i>
+                            <div class="text-start">
+                                <div class="fw-medium">Make Prediction</div>
+                                <small class="text-muted">Get AI insights</small>
+                            </div>
+                        </a>
+                        <a href="#" class="btn btn-outline-info d-flex align-items-center">
+                            <i class="fas fa-download me-3"></i>
+                            <div class="text-start">
+                                <div class="fw-medium">Export Report</div>
+                                <small class="text-muted">Download analytics</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tips & Insights -->
+            <div class="card border-0 shadow-soft smart-tips-card">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-lightbulb text-info me-2"></i>
+                        Smart Tips
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info border-0 bg-info bg-opacity-10">
+                        <div class="d-flex">
+                            <i class="fas fa-info-circle text-info me-3 mt-1"></i>
+                            <div>
+                                <h6 class="text-info fw-bold mb-2">Getting Started</h6>
+                                <ul class="mb-0 small">
+                                    <li>Upload historical CSV data (2010-2025)</li>
+                                    <li>Ensure columns: product, country, quantity, date, delivery_days</li>
+                                    <li>Use the prediction tool to get insights</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-success border-0 bg-success bg-opacity-10">
+                        <div class="d-flex">
+                            <i class="fas fa-check-circle text-success me-3 mt-1"></i>
+                            <div>
+                                <h6 class="text-success fw-bold mb-2">Best Practices</h6>
+                                <ul class="mb-0 small">
+                                    <li>Regular data uploads improve accuracy</li>
+                                    <li>Clean data gives better predictions</li>
+                                    <li>Review trends monthly for insights</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning border-0 bg-warning bg-opacity-10">
+                        <div class="d-flex">
+                            <i class="fas fa-exclamation-triangle text-warning me-3 mt-1"></i>
+                            <div>
+                                <h6 class="text-warning fw-bold mb-2">Pro Tip</h6>
+                                <p class="mb-0 small">
+                                    Upload at least 100 records for more accurate AI predictions!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Features Section -->
+    <div class="row g-4 mb-5">
+        <!-- System Status -->
+        <div class="col-lg-4" data-aos="fade-up">
+            <div class="card border-0 shadow-soft system-status-card">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-server text-success me-2"></i>
+                        System Status
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="status-item mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Database</span>
+                            <span class="badge bg-success">Connected</span>
+                        </div>
+                    </div>
+                    <div class="status-item mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>ML Models</span>
+                            <span class="badge bg-warning">Loading</span>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>Storage</span>
+                            <span class="badge bg-info">75% Used</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="card border-0 shadow-soft performance-card">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-tachometer-alt text-primary me-2"></i>
+                        Performance
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="metric-item mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small">Response Time</span>
+                            <span class="small">120ms</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-success" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="metric-item mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small">CPU Usage</span>
+                            <span class="small">45%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-warning" style="width: 45%"></div>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small">Memory Usage</span>
+                            <span class="small">62%</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar bg-info" style="width: 62%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Analytics -->
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="card border-0 shadow-soft analytics-card">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-chart-pie text-info me-2"></i>
+                        Export Analytics
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="analytics-item d-flex align-items-center mb-3">
+                        <div class="analytics-icon bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                            <i class="fas fa-globe text-primary"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Top Market: USA</div>
+                            <small class="text-muted">35% of exports</small>
+                        </div>
+                    </div>
+                    <div class="analytics-item d-flex align-items-center mb-3">
+                        <div class="analytics-icon bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                            <i class="fas fa-box text-success"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Best Product: Electronics</div>
+                            <small class="text-muted">28% of volume</small>
+                        </div>
+                    </div>
+                    <div class="analytics-item d-flex align-items-center">
+                        <div class="analytics-icon bg-warning bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                            <i class="fas fa-clock text-warning"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Avg. Delivery: 18 days</div>
+                            <small class="text-muted">2 days faster</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications & Alerts -->
+    <div class="row g-4">
+        <div class="col-12" data-aos="fade-up">
+            <div class="card border-0 shadow-soft notifications-card">
+                <div class="card-header bg-transparent border-0 p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-bell text-warning me-2"></i>
+                            Notifications & Alerts
+                        </h5>
+                        <button class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-cog me-1"></i>
+                            Settings
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="alert alert-success border-0 mb-0">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-check-circle me-3"></i>
+                                    <div>
+                                        <div class="fw-bold">Data Sync Complete</div>
+                                        <small>All files processed successfully</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert alert-warning border-0 mb-0">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-exclamation-triangle me-3"></i>
+                                    <div>
+                                        <div class="fw-bold">Model Update Available</div>
+                                        <small>New AI model version ready</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert alert-info border-0 mb-0">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-info-circle me-3"></i>
+                                    <div>
+                                        <div class="fw-bold">Weekly Report Ready</div>
+                                        <small>Export analytics summary</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+
+
+
+    // Add smooth animations to stat cards
+    const statCards = document.querySelectorAll('.stat-card');
+    statCards.forEach((card, index) => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-10px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+
+    // Animate numbers on load
+    const animateNumbers = () => {
+        const numbers = document.querySelectorAll('.stat-number');
+        numbers.forEach(number => {
+            const target = parseInt(number.textContent);
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                number.textContent = Math.floor(current);
+            }, 30);
+        });
+    };
+
+    // Trigger number animation after a delay
+    setTimeout(animateNumbers, 500);
+});
+</script>
+{% endblock %}
